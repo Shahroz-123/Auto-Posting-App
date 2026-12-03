@@ -170,10 +170,10 @@ export default function MediaLibraryPage() {
       {/* Header */}
       <section className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
             Media & Asset Library
           </h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
             Asset metadata loaded live from your Neon PostgreSQL database.
           </p>
         </div>
@@ -188,18 +188,18 @@ export default function MediaLibraryPage() {
       </section>
 
       {/* Storage Usage Bar */}
-      <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+      <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">
+            <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
               Database Media Records
             </p>
-            <p className="mt-1 text-xl font-bold text-gray-900">
-              {mediaList.length} Assets <span className="text-sm font-normal text-gray-500">recorded in PostgreSQL</span>
+            <p className="mt-1 text-xl font-bold text-gray-900 dark:text-white">
+              {mediaList.length} Assets <span className="text-sm font-normal text-gray-500 dark:text-gray-400">recorded in PostgreSQL</span>
             </p>
           </div>
 
-          <div className="flex items-center gap-4 text-xs font-medium text-gray-600">
+          <div className="flex items-center gap-4 text-xs font-medium text-gray-600 dark:text-gray-300">
             <span className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-green-600" /> Images (
               {mediaList.filter((m) => m.fileType === "image").length})
@@ -217,7 +217,7 @@ export default function MediaLibraryPage() {
       </section>
 
       {/* Filters Bar */}
-      <section className="flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between">
+      <section className="flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between dark:border-gray-800 dark:bg-gray-900">
         {/* Type Tabs */}
         <div className="flex flex-wrap items-center gap-2">
           {[
@@ -232,7 +232,7 @@ export default function MediaLibraryPage() {
               className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${
                 selectedType === tab.key
                   ? "bg-green-700 text-white shadow-xs"
-                  : "bg-gray-50 text-gray-600 hover:bg-gray-100"
+                  : "bg-gray-50 text-gray-600 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
               }`}
             >
               {tab.label}
@@ -242,21 +242,21 @@ export default function MediaLibraryPage() {
 
         {/* Search & Company Filter */}
         <div className="flex flex-1 max-w-lg items-center gap-3">
-          <div className="flex flex-1 items-center gap-2 rounded-xl bg-gray-50 px-3 py-2">
+          <div className="flex flex-1 items-center gap-2 rounded-xl bg-gray-50 px-3 py-2 dark:bg-gray-800">
             <Search size={16} className="text-gray-400" />
             <input
               type="text"
               placeholder="Search file name or company in DB..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-transparent text-xs outline-none"
+              className="w-full bg-transparent text-xs text-gray-900 outline-none dark:text-gray-100 dark:placeholder:text-gray-500"
             />
           </div>
 
           <select
             value={selectedCompany}
             onChange={(e) => setSelectedCompany(e.target.value)}
-            className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-medium outline-none focus:border-green-600"
+            className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           >
             <option value="all">All Companies in DB</option>
             {companies.map((c) => (
@@ -270,9 +270,9 @@ export default function MediaLibraryPage() {
 
       {/* Media Grid */}
       {loading ? (
-        <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-gray-200 bg-white">
-          <Loader2 size={32} className="animate-spin text-green-700" />
-          <p className="mt-3 text-sm font-semibold text-gray-600">
+        <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+          <Loader2 size={32} className="animate-spin text-green-700 dark:text-green-400" />
+          <p className="mt-3 text-sm font-semibold text-gray-600 dark:text-gray-400">
             Fetching assets from Neon Database...
           </p>
         </div>
@@ -281,46 +281,46 @@ export default function MediaLibraryPage() {
           {filteredMedia.map((asset) => (
             <div
               key={asset.id}
-              className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-green-300 hover:shadow-md"
+              className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-green-300 hover:shadow-md dark:border-gray-800 dark:bg-gray-900 dark:hover:border-green-700"
             >
               {/* Visual Thumbnail Preview */}
-              <div className="relative flex h-44 w-full items-center justify-center bg-linear-to-br from-green-50/70 via-gray-50 to-gray-100 p-4">
+              <div className="relative flex h-44 w-full items-center justify-center bg-linear-to-br from-green-50/70 via-gray-50 to-gray-100 p-4 dark:from-green-950/30 dark:via-gray-900 dark:to-gray-800">
                 <div className="text-center">
                   {asset.fileType === "video" ? (
-                    <Film size={36} className="mx-auto text-blue-600 mb-2" />
+                    <Film size={36} className="mx-auto text-blue-600 dark:text-blue-400 mb-2" />
                   ) : asset.fileType === "graphic" ? (
-                    <FolderOpen size={36} className="mx-auto text-amber-500 mb-2" />
+                    <FolderOpen size={36} className="mx-auto text-amber-500 dark:text-amber-400 mb-2" />
                   ) : (
-                    <Image size={36} className="mx-auto text-green-700 mb-2" />
+                    <Image size={36} className="mx-auto text-green-700 dark:text-green-400 mb-2" />
                   )}
-                  <span className="rounded-md bg-white/90 px-2 py-0.5 text-[10px] font-bold text-gray-700 shadow-2xs uppercase">
+                  <span className="rounded-md bg-white/90 px-2 py-0.5 text-[10px] font-bold text-gray-700 shadow-2xs uppercase dark:bg-gray-900/90 dark:text-gray-200">
                     {asset.fileType}
                   </span>
                 </div>
 
                 {/* Company Tag */}
-                <span className="absolute top-3 left-3 rounded-lg bg-white/95 px-2.5 py-1 text-[10px] font-bold text-green-800 shadow-xs">
+                <span className="absolute top-3 left-3 rounded-lg bg-white/95 px-2.5 py-1 text-[10px] font-bold text-green-800 shadow-xs dark:bg-gray-900/95 dark:text-green-300">
                   {asset.company?.name ?? `Company #${asset.companyId}`}
                 </span>
               </div>
 
               {/* Details */}
               <div className="p-4">
-                <p className="truncate text-sm font-bold text-gray-900" title={asset.fileName}>
+                <p className="truncate text-sm font-bold text-gray-900 dark:text-white" title={asset.fileName}>
                   {asset.fileName}
                 </p>
 
-                <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 text-[11px] text-gray-400">
+                <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 text-[11px] text-gray-400 dark:border-gray-800 dark:text-gray-500">
                   <span>Recorded {new Date(asset.createdAt).toLocaleDateString()}</span>
 
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => handleCopy(asset.id)}
                       title="Copy URL"
-                      className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-green-700 transition"
+                      className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-green-700 transition dark:hover:bg-gray-800 dark:hover:text-green-400"
                     >
                       {copiedId === asset.id ? (
-                        <CheckCircle2 size={15} className="text-green-700" />
+                        <CheckCircle2 size={15} className="text-green-700 dark:text-green-400" />
                       ) : (
                         <Copy size={15} />
                       )}
@@ -329,7 +329,7 @@ export default function MediaLibraryPage() {
                     <button
                       onClick={() => handleDelete(asset.id)}
                       title="Delete Asset"
-                      className="rounded-lg p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600 transition"
+                      className="rounded-lg p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600 transition dark:hover:bg-red-950/50 dark:hover:text-red-400"
                     >
                       <Trash2 size={15} />
                     </button>
@@ -340,8 +340,8 @@ export default function MediaLibraryPage() {
           ))}
 
           {filteredMedia.length === 0 && (
-            <div className="col-span-full rounded-2xl border border-dashed border-gray-200 bg-white py-16 text-center text-gray-400">
-              <Images size={40} className="mx-auto mb-2 text-gray-300" />
+            <div className="col-span-full rounded-2xl border border-dashed border-gray-200 bg-white py-16 text-center text-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-500">
+              <Images size={40} className="mx-auto mb-2 text-gray-300 dark:text-gray-600" />
               <p className="text-sm font-semibold">No assets found in database</p>
             </div>
           )}
@@ -350,13 +350,13 @@ export default function MediaLibraryPage() {
 
       {/* Upload Asset Modal */}
       {isUploadOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-              <h3 className="font-bold text-gray-900">Upload Media Asset</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-150 dark:bg-gray-900 dark:border dark:border-gray-800">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-800">
+              <h3 className="font-bold text-gray-900 dark:text-white">Upload Media Asset</h3>
               <button
                 onClick={() => setIsUploadOpen(false)}
-                className="rounded-lg p-1 text-gray-400 hover:bg-gray-100"
+                className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800"
               >
                 <X size={18} />
               </button>
@@ -364,7 +364,7 @@ export default function MediaLibraryPage() {
 
             <form onSubmit={handleUploadSubmit} className="mt-4 space-y-4">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-gray-700">
+                <label className="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Select File (Image or Video)
                 </label>
                 <input
@@ -379,12 +379,12 @@ export default function MediaLibraryPage() {
                       else setUploadType("image");
                     }
                   }}
-                  className="w-full rounded-xl border border-gray-200 p-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-green-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-green-700 hover:file:bg-green-100"
+                  className="w-full rounded-xl border border-gray-200 p-2 text-xs text-gray-700 file:mr-3 file:rounded-lg file:border-0 file:bg-green-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-green-700 hover:file:bg-green-100 dark:border-gray-700 dark:text-gray-300 dark:file:bg-green-950 dark:file:text-green-300"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-gray-700">
+                <label className="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Asset Title / File Name
                 </label>
                 <input
@@ -393,18 +393,18 @@ export default function MediaLibraryPage() {
                   placeholder="e.g. holiday-promo-hero.png"
                   value={uploadName}
                   onChange={(e) => setUploadName(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-green-600"
+                  className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-gray-700">
+                <label className="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Assign Company
                 </label>
                 <select
                   value={uploadCompanyId}
                   onChange={(e) => setUploadCompanyId(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-green-600"
+                  className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                 >
                   {companies.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -415,13 +415,13 @@ export default function MediaLibraryPage() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-gray-700">
+                <label className="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Asset Type
                 </label>
                 <select
                   value={uploadType}
                   onChange={(e) => setUploadType(e.target.value as any)}
-                  className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-green-600"
+                  className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                 >
                   <option value="image">Image (PNG/JPG)</option>
                   <option value="video">Video / Reel (MP4)</option>
@@ -433,7 +433,7 @@ export default function MediaLibraryPage() {
                 <button
                   type="button"
                   onClick={() => setIsUploadOpen(false)}
-                  className="rounded-xl border border-gray-200 px-4 py-2.5 text-xs font-semibold text-gray-600 hover:bg-gray-50"
+                  className="rounded-xl border border-gray-200 px-4 py-2.5 text-xs font-semibold text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                 >
                   Cancel
                 </button>

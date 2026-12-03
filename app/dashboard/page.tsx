@@ -164,8 +164,8 @@ export default function Dashboard() {
       {/* Dashboard Welcome Section */}
       <section className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Dashboard Overview</h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Dashboard Overview</h1>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
             Live digital marketing operations loaded directly from Neon PostgreSQL database.
           </p>
         </div>
@@ -180,10 +180,10 @@ export default function Dashboard() {
       </section>
 
       {/* Company Workspace */}
-      <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+      <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
         <div className="mb-4">
-          <h2 className="font-semibold text-gray-900">Company Workspace</h2>
-          <p className="text-sm text-gray-500">
+          <h2 className="font-semibold text-gray-900 dark:text-white">Company Workspace</h2>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             Select a client organization to filter marketing activity.
           </p>
         </div>
@@ -191,7 +191,7 @@ export default function Dashboard() {
         <select
           value={selectedCompany}
           onChange={(e) => setSelectedCompany(e.target.value)}
-          className="w-full rounded-lg border border-gray-200 p-3 text-sm outline-none transition focus:border-green-600 md:w-72"
+          className="w-full rounded-lg border border-gray-200 bg-white p-3 text-sm text-gray-900 outline-none transition focus:border-green-600 md:w-72 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
         >
           <option value="all">All Companies in DB</option>
           {companiesList.map((company) => (
@@ -201,7 +201,7 @@ export default function Dashboard() {
           ))}
         </select>
 
-        <p className="mt-3 text-sm font-medium text-green-700">
+        <p className="mt-3 text-sm font-medium text-green-700 dark:text-green-400">
           Currently viewing: {selectedCompanyName}
         </p>
       </section>
@@ -213,13 +213,13 @@ export default function Dashboard() {
           return (
             <div
               key={stat.title}
-              className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
+              className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900"
             >
               <div className="flex items-center justify-between">
-                <p className="text-sm text-gray-500">{stat.title}</p>
-                <Icon size={22} className="text-green-700" />
+                <p className="text-sm text-gray-500 dark:text-gray-400">{stat.title}</p>
+                <Icon size={22} className="text-green-700 dark:text-green-400" />
               </div>
-              <h2 className="mt-4 text-3xl font-bold text-gray-900">
+              <h2 className="mt-4 text-3xl font-bold text-gray-900 dark:text-white">
                 {loading ? "..." : stat.value}
               </h2>
             </div>
@@ -229,34 +229,34 @@ export default function Dashboard() {
 
       {/* Company Cards */}
       <section>
-        <h2 className="mb-4 text-lg font-bold text-gray-900">Your Companies in DB</h2>
+        <h2 className="mb-4 text-lg font-bold text-gray-900 dark:text-white">Your Companies in DB</h2>
 
         {loading ? (
-          <div className="flex h-36 items-center justify-center rounded-xl bg-white border border-gray-100">
-            <Loader2 className="animate-spin text-green-700" size={28} />
+          <div className="flex h-36 items-center justify-center rounded-xl bg-white border border-gray-100 dark:bg-gray-900 dark:border-gray-800">
+            <Loader2 className="animate-spin text-green-700 dark:text-green-400" size={28} />
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {filteredCompanies.map((company) => (
               <div
                 key={company.id}
-                className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md dark:border-gray-800 dark:bg-gray-900"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-green-100 font-bold text-green-800">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-green-100 font-bold text-green-800 dark:bg-green-950 dark:text-green-300">
                     {company.initials}
                   </div>
 
                   <div>
-                    <h3 className="font-semibold text-gray-900">{company.name}</h3>
-                    <p className="text-xs text-gray-500">{company.industry}</p>
+                    <h3 className="font-semibold text-gray-900 dark:text-white">{company.name}</h3>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">{company.industry}</p>
                   </div>
                 </div>
 
                 <div className="mt-5 flex items-center gap-2">
                   <button
                     onClick={() => setSelectedCompany(company.id.toString())}
-                    className="flex-1 rounded-lg border border-green-700 py-2 text-xs font-semibold text-green-700 transition hover:bg-green-700 hover:text-white"
+                    className="flex-1 rounded-lg border border-green-700 py-2 text-xs font-semibold text-green-700 transition hover:bg-green-700 hover:text-white dark:border-green-600 dark:text-green-400 dark:hover:bg-green-700 dark:hover:text-white"
                   >
                     Open Workspace
                   </button>
@@ -265,7 +265,7 @@ export default function Dashboard() {
                     <button
                       onClick={() => handleDeleteCompany(company.id, company.name)}
                       title="Permanently Delete Company from Database"
-                      className="rounded-lg border border-red-200 p-2 text-red-600 hover:bg-red-50 transition"
+                      className="rounded-lg border border-red-200 p-2 text-red-600 hover:bg-red-50 transition dark:border-red-900/60 dark:text-red-400 dark:hover:bg-red-950/50"
                     >
                       <Trash2 size={15} />
                     </button>
@@ -286,13 +286,13 @@ export default function Dashboard() {
 
       {/* Add Company Modal */}
       {isAddCompanyOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-gray-100">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-              <h3 className="font-bold text-gray-900 text-base">Add Client Organization</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-gray-100 dark:bg-gray-900 dark:border-gray-800">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-800">
+              <h3 className="font-bold text-gray-900 text-base dark:text-white">Add Client Organization</h3>
               <button
                 onClick={() => setIsAddCompanyOpen(false)}
-                className="rounded-lg p-1 text-gray-400 hover:bg-gray-100"
+                className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800"
               >
                 <X size={18} />
               </button>
@@ -300,7 +300,7 @@ export default function Dashboard() {
 
             <form onSubmit={handleCreateCompany} className="mt-4 space-y-4">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-gray-700">
+                <label className="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Company / Brand Name
                 </label>
                 <input
@@ -309,18 +309,18 @@ export default function Dashboard() {
                   placeholder="e.g. Apex Global Logistics"
                   value={newCompanyName}
                   onChange={(e) => setNewCompanyName(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-green-600"
+                  className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-gray-700">
+                <label className="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Industry Vertical
                 </label>
                 <select
                   value={newCompanyIndustry}
                   onChange={(e) => setNewCompanyIndustry(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-green-600 bg-white"
+                  className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-green-600 bg-white text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                 >
                   <option value="Technology">Technology</option>
                   <option value="Real Estate">Real Estate</option>
@@ -335,7 +335,7 @@ export default function Dashboard() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-gray-700">
+                <label className="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Website / Domain
                 </label>
                 <input
@@ -343,7 +343,7 @@ export default function Dashboard() {
                   placeholder="e.g. apexlogistics.com"
                   value={newCompanyWebsite}
                   onChange={(e) => setNewCompanyWebsite(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-green-600"
+                  className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                 />
               </div>
 
@@ -351,7 +351,7 @@ export default function Dashboard() {
                 <button
                   type="button"
                   onClick={() => setIsAddCompanyOpen(false)}
-                  className="rounded-xl border border-gray-200 px-4 py-2.5 text-xs font-semibold text-gray-600 hover:bg-gray-50"
+                  className="rounded-xl border border-gray-200 px-4 py-2.5 text-xs font-semibold text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                 >
                   Cancel
                 </button>

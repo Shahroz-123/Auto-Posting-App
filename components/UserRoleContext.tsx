@@ -1,46 +1,32 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, ReactNode } from "react";
+import { useAuth } from "@/components/AuthContext";
 
-export type RoleType = "ADMIN" | "MANAGER" | "CLIENT";
+export type RoleType = "ADMIN" | "USER";
 
 interface UserRoleContextType {
   role: RoleType;
-  setRole: (role: RoleType) => void;
   isAdmin: boolean;
-  isManager: boolean;
-  isClient: boolean;
+  isUser: boolean;
 }
 
 const UserRoleContext = createContext<UserRoleContextType>({
-  role: "ADMIN",
-  setRole: () => {},
-  isAdmin: true,
-  isManager: false,
-  isClient: false,
+  role: "USER",
+  isAdmin: false,
+  isUser: true,
 });
 
 export function UserRoleProvider({ children }: { children: ReactNode }) {
-  const [role, setRoleState] = useState<RoleType>("ADMIN");
+  const { user } = useAuth();
 
-  useEffect(() => {
-    const saved = localStorage.getItem("markethub_user_role") as RoleType | null;
-    if (saved && (saved === "ADMIN" || saved === "MANAGER" || saved === "CLIENT")) {
-      setRoleState(saved);
-    }
-  }, []);
-
-  const setRole = (newRole: RoleType) => {
-    setRoleState(newRole);
-    localStorage.setItem("markethub_user_role", newRole);
-  };
-
-  const isAdmin = role === "ADMIN";
-  const isManager = role === "MANAGER";
-  const isClient = role === "CLIENT";
+  const role: RoleType =
+    user?.role === "ADMIN" ? "ADMIN" : "USER";
 
   return (
-    <UserRoleContext.Provider value={{ role, setRole, isAdmin, isManager, isClient }}>
+    <UserRoleContext.Provider
+      value={{ role, isAdmin: role === "ADMIN", isUser: role === "USER" }}
+    >
       {children}
     </UserRoleContext.Provider>
   );
@@ -49,4 +35,3 @@ export function UserRoleProvider({ children }: { children: ReactNode }) {
 export function useUserRole() {
   return useContext(UserRoleContext);
 }
-

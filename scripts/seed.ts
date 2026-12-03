@@ -44,11 +44,11 @@ async function seed() {
   if (userCount <= 1) {
     const sampleUsers = [
       { name: "Admin User", email: "admin@markethub.internal", role: "ADMIN" as const },
-      { name: "Sarah Jenkins", email: "sarah.j@markethub.internal", role: "STRATEGIST" as const },
-      { name: "Hamza Malik", email: "hamza.m@markethub.internal", role: "MANAGER" as const },
-      { name: "Elena Rostova", email: "elena.r@markethub.internal", role: "DESIGNER" as const },
-      { name: "David Kim", email: "david.k@markethub.internal", role: "COPYWRITER" as const },
-      { name: "Ayesha Khan", email: "ayesha.k@markethub.internal", role: "MANAGER" as const },
+      { name: "Sarah Jenkins", email: "sarah.j@markethub.internal", role: "USER" as const },
+      { name: "Hamza Malik", email: "hamza.m@markethub.internal", role: "USER" as const },
+      { name: "Elena Rostova", email: "elena.r@markethub.internal", role: "USER" as const },
+      { name: "David Kim", email: "david.k@markethub.internal", role: "USER" as const },
+      { name: "Ayesha Khan", email: "ayesha.k@markethub.internal", role: "USER" as const },
     ];
     for (const u of sampleUsers) {
       await prisma.user.upsert({

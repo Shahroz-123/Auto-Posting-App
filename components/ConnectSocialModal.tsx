@@ -57,8 +57,8 @@ const PLATFORMS: PlatformConfig[] = [
     key: "INSTAGRAM",
     name: "Instagram Business",
     icon: Camera,
-    color: "text-pink-600",
-    bgColor: "bg-pink-50 border-pink-200",
+    color: "text-pink-600 dark:text-pink-400",
+    bgColor: "bg-pink-50 border-pink-200 dark:bg-pink-950/50 dark:border-pink-900/50",
     badge: "Instagram Graph API",
     description: "Auto-publish reels, single images, carousels, and stories to professional Instagram account.",
     defaultHandle: "@company_official",
@@ -67,8 +67,8 @@ const PLATFORMS: PlatformConfig[] = [
     key: "WHATSAPP",
     name: "WhatsApp Business & Channels",
     icon: MessageCircle,
-    color: "text-green-600",
-    bgColor: "bg-green-50 border-green-200",
+    color: "text-green-600 dark:text-green-400",
+    bgColor: "bg-green-50 border-green-200 dark:bg-green-950/50 dark:border-green-900/50",
     badge: "WhatsApp Cloud API",
     description: "Broadcast marketing announcements, product updates & status stories to client WhatsApp Channels.",
     defaultHandle: "+92 300 1234567 / Official Channel",
@@ -77,8 +77,8 @@ const PLATFORMS: PlatformConfig[] = [
     key: "FACEBOOK",
     name: "Facebook Page",
     icon: Globe,
-    color: "text-blue-600",
-    bgColor: "bg-blue-50 border-blue-200",
+    color: "text-blue-600 dark:text-blue-400",
+    bgColor: "bg-blue-50 border-blue-200 dark:bg-blue-950/50 dark:border-blue-900/50",
     badge: "Meta Graph API",
     description: "Publish feeds, articles, images & multi-photo carousels directly to client page.",
     defaultHandle: "Official Page",
@@ -87,8 +87,8 @@ const PLATFORMS: PlatformConfig[] = [
     key: "LINKEDIN",
     name: "LinkedIn Company Page",
     icon: BriefcaseBusiness,
-    color: "text-blue-700",
-    bgColor: "bg-blue-50 border-blue-200",
+    color: "text-blue-700 dark:text-blue-400",
+    bgColor: "bg-blue-50 border-blue-200 dark:bg-blue-950/50 dark:border-blue-900/50",
     badge: "LinkedIn Community Management API",
     description: "Post professional news, hiring announcements, and company thought leadership.",
     defaultHandle: "Company Organization",
@@ -97,8 +97,8 @@ const PLATFORMS: PlatformConfig[] = [
     key: "TIKTOK",
     name: "TikTok for Business",
     icon: Video,
-    color: "text-gray-900",
-    bgColor: "bg-gray-50 border-gray-200",
+    color: "text-gray-900 dark:text-gray-200",
+    bgColor: "bg-gray-50 border-gray-200 dark:bg-gray-800 dark:border-gray-700",
     badge: "TikTok Content Posting API",
     description: "Direct video publishing to company TikTok accounts with sound & hashtag targeting.",
     defaultHandle: "@company_tiktok",
@@ -217,26 +217,26 @@ export default function ConnectSocialModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="w-full max-w-2xl rounded-2xl bg-white shadow-2xl border border-gray-100 overflow-hidden max-h-[90vh] flex flex-col">
+      <div className="w-full max-w-2xl rounded-2xl bg-white shadow-2xl border border-gray-100 overflow-hidden max-h-[90vh] flex flex-col dark:bg-gray-900 dark:border-gray-800">
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-gray-100 p-5 bg-gray-50/70">
+        <div className="flex items-center justify-between border-b border-gray-100 p-5 bg-gray-50/70 dark:border-gray-800 dark:bg-gray-950/50">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-green-100 font-bold text-green-800 text-sm">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-green-100 font-bold text-green-800 text-sm dark:bg-green-950 dark:text-green-300">
               {company.initials}
             </div>
             <div>
-              <h2 className="text-lg font-bold text-gray-900">
+              <h2 className="text-lg font-bold text-gray-900 dark:text-white">
                 Connect Social Accounts
               </h2>
-              <p className="text-xs text-gray-500">
-                Workspace: <span className="font-semibold text-gray-700">{company.name}</span> ({company.industry})
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                Workspace: <span className="font-semibold text-gray-700 dark:text-gray-200">{company.name}</span> ({company.industry})
               </p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="rounded-lg p-2 text-gray-400 hover:bg-gray-200/60 hover:text-gray-700 transition"
+            className="rounded-lg p-2 text-gray-400 hover:bg-gray-200/60 hover:text-gray-700 transition dark:hover:bg-gray-800 dark:hover:text-gray-200"
           >
             <X size={18} />
           </button>
@@ -245,17 +245,17 @@ export default function ConnectSocialModal({
         {/* Modal Content */}
         <div className="p-6 overflow-y-auto space-y-5 flex-1">
           {statusMessage && (
-            <div className="rounded-xl bg-green-50 border border-green-200 p-3.5 text-xs font-medium text-green-800 flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-green-600 shrink-0" />
+            <div className="rounded-xl bg-green-50 border border-green-200 p-3.5 text-xs font-medium text-green-800 flex items-center gap-2 dark:bg-green-950/50 dark:border-green-800/60 dark:text-green-300">
+              <CheckCircle2 size={16} className="text-green-600 dark:text-green-400 shrink-0" />
               <span>{statusMessage}</span>
             </div>
           )}
 
-          <div className="rounded-xl bg-blue-50/70 border border-blue-100 p-3.5 text-xs text-blue-900 flex items-start gap-2.5">
-            <ShieldCheck size={18} className="text-blue-700 shrink-0 mt-0.5" />
+          <div className="rounded-xl bg-blue-50/70 border border-blue-100 p-3.5 text-xs text-blue-900 flex items-start gap-2.5 dark:bg-blue-950/40 dark:border-blue-900/50 dark:text-blue-200">
+            <ShieldCheck size={18} className="text-blue-700 dark:text-blue-400 shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-blue-900">Official API Token Authentication</p>
-              <p className="mt-0.5 text-blue-700">
+              <p className="font-semibold text-blue-900 dark:text-blue-200">Official API Token Authentication</p>
+              <p className="mt-0.5 text-blue-700 dark:text-blue-300/80">
                 Connecting an account allows MarketHub auto-posting engine to publish scheduled posts directly to this company&apos;s verified social media profiles.
               </p>
             </div>
@@ -263,7 +263,7 @@ export default function ConnectSocialModal({
 
           {loading ? (
             <div className="flex h-48 items-center justify-center">
-              <Loader2 className="animate-spin text-green-700" size={30} />
+              <Loader2 className="animate-spin text-green-700 dark:text-green-400" size={30} />
             </div>
           ) : (
             <div className="space-y-4">
@@ -279,8 +279,8 @@ export default function ConnectSocialModal({
                     key={platform.key}
                     className={`rounded-xl border p-4.5 transition ${
                       connectedAccount
-                        ? "border-green-200 bg-green-50/20"
-                        : "border-gray-200 bg-white hover:border-gray-300"
+                        ? "border-green-200 bg-green-50/20 dark:border-green-800/60 dark:bg-green-950/20"
+                        : "border-gray-200 bg-white hover:border-gray-300 dark:border-gray-800 dark:bg-gray-950/40 dark:hover:border-gray-700"
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -292,14 +292,14 @@ export default function ConnectSocialModal({
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <h3 className="text-sm font-bold text-gray-900">
+                            <h3 className="text-sm font-bold text-gray-900 dark:text-white">
                               {platform.name}
                             </h3>
-                            <span className="rounded-md bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-gray-600">
+                            <span className="rounded-md bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
                               {platform.badge}
                             </span>
                           </div>
-                          <p className="text-xs text-gray-500 mt-0.5">
+                          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                             {platform.description}
                           </p>
                         </div>
@@ -309,14 +309,14 @@ export default function ConnectSocialModal({
                       <div className="flex items-center gap-2">
                         {connectedAccount ? (
                           <div className="flex items-center gap-2">
-                            <span className="flex items-center gap-1 rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
-                              <CheckCircle2 size={13} className="text-green-700" />
+                            <span className="flex items-center gap-1 rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800 dark:bg-green-950/70 dark:text-green-300">
+                              <CheckCircle2 size={13} className="text-green-700 dark:text-green-400" />
                               Connected ({connectedAccount.accountName})
                             </span>
                             <button
                               onClick={() => handleDisconnect(platform.key)}
                               disabled={actionLoading}
-                              className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 transition"
+                              className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 transition dark:border-red-900/60 dark:text-red-400 dark:hover:bg-red-950/50"
                             >
                               Disconnect
                             </button>
@@ -334,14 +334,14 @@ export default function ConnectSocialModal({
 
                     {/* Inline Form to Connect Handle & Credentials */}
                     {isFormActive && (
-                      <div className="mt-4 pt-4 border-t border-gray-200/70 space-y-3 animate-in fade-in duration-150">
-                        <p className="text-xs font-semibold text-gray-800">
+                      <div className="mt-4 pt-4 border-t border-gray-200/70 space-y-3 animate-in fade-in duration-150 dark:border-gray-800">
+                        <p className="text-xs font-semibold text-gray-800 dark:text-gray-200">
                           Setup {platform.name} Integration:
                         </p>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                           <div>
-                            <label className="block text-[11px] font-semibold text-gray-600 mb-1">
+                            <label className="block text-[11px] font-semibold text-gray-600 dark:text-gray-300 mb-1">
                               Account Handle / Page Name
                             </label>
                             <input
@@ -349,12 +349,12 @@ export default function ConnectSocialModal({
                               value={accountHandle}
                               onChange={(e) => setAccountHandle(e.target.value)}
                               placeholder={`e.g. ${platform.defaultHandle}`}
-                              className="w-full rounded-lg border border-gray-300 p-2.5 text-xs outline-none focus:border-green-600"
+                              className="w-full rounded-lg border border-gray-300 bg-white p-2.5 text-xs text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-[11px] font-semibold text-gray-600 mb-1">
+                            <label className="block text-[11px] font-semibold text-gray-600 dark:text-gray-300 mb-1">
                               Access Token / Page ID (Optional)
                             </label>
                             <input
@@ -362,7 +362,7 @@ export default function ConnectSocialModal({
                               value={accessToken}
                               onChange={(e) => setAccessToken(e.target.value)}
                               placeholder="Auto-generated if empty"
-                              className="w-full rounded-lg border border-gray-300 p-2.5 text-xs outline-none focus:border-green-600"
+                              className="w-full rounded-lg border border-gray-300 bg-white p-2.5 text-xs text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                             />
                           </div>
                         </div>
@@ -371,7 +371,7 @@ export default function ConnectSocialModal({
                           <button
                             type="button"
                             onClick={() => setActivePlatformForm(null)}
-                            className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100"
+                            className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                           >
                             Cancel
                           </button>
@@ -395,13 +395,13 @@ export default function ConnectSocialModal({
         </div>
 
         {/* Modal Footer */}
-        <div className="border-t border-gray-100 p-4 bg-gray-50 flex items-center justify-between">
-          <p className="text-[11px] text-gray-500">
+        <div className="border-t border-gray-100 p-4 bg-gray-50 flex items-center justify-between dark:border-gray-800 dark:bg-gray-950/60">
+          <p className="text-[11px] text-gray-500 dark:text-gray-400">
             Connected accounts are stored securely in Neon PostgreSQL.
           </p>
           <button
             onClick={onClose}
-            className="rounded-xl bg-gray-900 px-5 py-2 text-xs font-semibold text-white hover:bg-gray-800 transition"
+            className="rounded-xl bg-gray-900 px-5 py-2 text-xs font-semibold text-white hover:bg-gray-800 transition dark:bg-gray-700 dark:hover:bg-gray-600"
           >
             Done
           </button>
