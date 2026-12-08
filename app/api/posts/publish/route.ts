@@ -1,11 +1,22 @@
 import { NextResponse } from "next/server";
+import { PostStatus, PublishStatus, SocialPlatform } from "@prisma/client";
+import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { PublishStatus, PostStatus, SocialPlatform } from "@prisma/client";
+import { getValidAccountToken } from "@/lib/oauth/account-token";
+import { publishToPlatform } from "@/lib/oauth/publish";
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const { postId } = body;
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const body = (await req.json()) as {
+      postId?: number | string;
+      socialAccountIds?: number[];
+    };
+    const { postId, socialAccountIds } = body;
 
     if (!postId) {
       return NextResponse.json({ error: "postId is required" }, { status: 400 });
@@ -14,11 +25,7 @@ export async function POST(req: Request) {
     const post = await prisma.post.findUnique({
       where: { id: Number(postId) },
       include: {
-        company: {
-          include: {
-            socialAccounts: true,
-          },
-        },
+        company: true,
       },
     });
 
@@ -26,41 +33,134 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Post not found" }, { status: 404 });
     }
 
+    // Resolve target connected accounts:
+    // 1. If specific socialAccountIds were selected, use those (scoped to user unless ADMIN)
+    // 2. Otherwise match user's connected accounts for each platform in post.platforms
+    const targetAccounts =
+      Array.isArray(socialAccountIds) && socialAccountIds.length > 0
+        ? await prisma.socialAccount.findMany({
+            where: {
+              id: { in: socialAccountIds.map(Number) },
+              ...(session.role !== "ADMIN" ? { userId: session.userId } : {}),
+            },
+          })
+        : await prisma.socialAccount.findMany({
+            where: {
+              userId: session.userId,
+              connected: true,
+              platform: { in: post.platforms },
+            },
+          });
+
     const logs = [];
     let hasSuccess = false;
 
-    for (const platform of post.platforms) {
-      const connectedAccount = post.company.socialAccounts.find(
-        (a) => a.platform === platform && a.connected
-      );
+    if (Array.isArray(socialAccountIds) && socialAccountIds.length > 0) {
+      for (const account of targetAccounts) {
+        const tokenRes = await getValidAccountToken(
+          account.id,
+          session.role === "ADMIN" ? undefined : session.userId
+        );
 
-      const externalId = `${platform.toLowerCase()}_live_${post.id}_${Date.now()}`;
-      let externalUrl = `https://${platform.toLowerCase()}.com/p/${externalId}`;
-      if (platform === "WHATSAPP") {
-        externalUrl = `https://wa.me/?text=${encodeURIComponent(post.caption.slice(0, 100))}`;
+        let status: PublishStatus = PublishStatus.FAILED;
+        let externalId: string | null = null;
+        let externalUrl: string | null = null;
+        let errorMessage: string | null = null;
+
+        if (!tokenRes.ok) {
+          errorMessage = tokenRes.error;
+        } else {
+          const pubRes = await publishToPlatform(
+            tokenRes.platformKey,
+            tokenRes.accessToken,
+            {
+              caption: post.caption,
+              hashtags: post.hashtags,
+              mediaUrl: post.mediaUrl,
+              platformAccountId: tokenRes.platformAccountId,
+            }
+          );
+
+          if (pubRes.success) {
+            status = PublishStatus.SUCCESS;
+            externalId = pubRes.externalId ?? null;
+            externalUrl = pubRes.externalUrl ?? null;
+            hasSuccess = true;
+          } else {
+            errorMessage = pubRes.errorMessage ?? "Platform publishing failed.";
+          }
+        }
+
+        const log = await prisma.publishLog.create({
+          data: {
+            postId: post.id,
+            platform: account.platform,
+            status,
+            externalId,
+            externalUrl,
+            errorMessage,
+            publishedAt: status === PublishStatus.SUCCESS ? new Date() : null,
+          },
+        });
+        logs.push(log);
       }
+    } else {
+      for (const platform of post.platforms) {
+        const matchingAccount = targetAccounts.find(
+          (a) => a.platform === platform && a.connected
+        );
 
-      const isConnected = Boolean(connectedAccount);
-      const status = isConnected ? PublishStatus.SUCCESS : PublishStatus.FAILED;
-      const errorMessage = isConnected
-        ? null
-        : `No connected ${platform} account found for ${post.company.name}.`;
+        let status: PublishStatus = PublishStatus.FAILED;
+        let externalId: string | null = null;
+        let externalUrl: string | null = null;
+        let errorMessage: string | null = null;
 
-      if (isConnected) hasSuccess = true;
+        if (!matchingAccount) {
+          errorMessage = `No connected ${platform} account found. Connect your ${platform} account in Social Accounts first.`;
+        } else {
+          const tokenRes = await getValidAccountToken(
+            matchingAccount.id,
+            session.role === "ADMIN" ? undefined : session.userId
+          );
 
-      const log = await prisma.publishLog.create({
-        data: {
-          postId: post.id,
-          platform: platform as SocialPlatform,
-          status,
-          externalId: isConnected ? externalId : null,
-          externalUrl: isConnected ? externalUrl : null,
-          errorMessage,
-          publishedAt: isConnected ? new Date() : null,
-        },
-      });
+          if (!tokenRes.ok) {
+            errorMessage = tokenRes.error;
+          } else {
+            const pubRes = await publishToPlatform(
+              tokenRes.platformKey,
+              tokenRes.accessToken,
+              {
+                caption: post.caption,
+                hashtags: post.hashtags,
+                mediaUrl: post.mediaUrl,
+                platformAccountId: tokenRes.platformAccountId,
+              }
+            );
 
-      logs.push(log);
+            if (pubRes.success) {
+              status = PublishStatus.SUCCESS;
+              externalId = pubRes.externalId ?? null;
+              externalUrl = pubRes.externalUrl ?? null;
+              hasSuccess = true;
+            } else {
+              errorMessage = pubRes.errorMessage ?? "Platform publishing failed.";
+            }
+          }
+        }
+
+        const log = await prisma.publishLog.create({
+          data: {
+            postId: post.id,
+            platform: platform as SocialPlatform,
+            status,
+            externalId,
+            externalUrl,
+            errorMessage,
+            publishedAt: status === PublishStatus.SUCCESS ? new Date() : null,
+          },
+        });
+        logs.push(log);
+      }
     }
 
     const nextStatus = hasSuccess ? PostStatus.PUBLISHED : PostStatus.FAILED;
@@ -77,17 +177,26 @@ export async function POST(req: Request) {
       },
     });
 
-    return NextResponse.json({
-      success: true,
-      post: updatedPost,
-      logs,
-      message: hasSuccess
-        ? `Post published successfully across ${logs.filter((l) => l.status === "SUCCESS").length} channels!`
-        : "Failed: Selected social platforms are not connected for this company.",
-    });
-  } catch (error: any) {
-    console.error("Publishing error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    const successCount = logs.filter((l) => l.status === PublishStatus.SUCCESS).length;
+    const failedCount = logs.length - successCount;
+
+    return NextResponse.json(
+      {
+        success: hasSuccess,
+        post: updatedPost,
+        logs,
+        message: hasSuccess
+          ? `Published to ${successCount} channel(s)${
+              failedCount > 0 ? ` (${failedCount} failed)` : ""
+            }.`
+          : logs[0]?.errorMessage ||
+            "Publishing failed: no connected or authorized social accounts succeeded.",
+      },
+      { status: hasSuccess ? 200 : 400 }
+    );
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : "Publishing error";
+    console.error("Publishing error:", err);
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }
-

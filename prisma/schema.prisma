@@ -14,7 +14,9 @@ enum SocialPlatform {
   INSTAGRAM
   FACEBOOK
   LINKEDIN
+  YOUTUBE
   TIKTOK
+  X
   WHATSAPP
 }
 
@@ -42,10 +44,7 @@ enum TaskPriority {
 
 enum UserRole {
   ADMIN
-  STRATEGIST
-  MANAGER
-  DESIGNER
-  COPYWRITER
+  USER
 }
 
 // =============================
@@ -53,17 +52,21 @@ enum UserRole {
 // =============================
 
 model User {
-  id        Int      @id @default(autoincrement())
-  name      String
-  email     String   @unique
-  role      UserRole @default(MANAGER)
-  avatar    String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String   @default("")
+  role         UserRole @default(USER)
+  avatar       String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  assignedTasks   Task[]          @relation("AssignedTasks")
-  authoredPosts   Post[]          @relation("AuthoredPosts")
-  companyMembers  CompanyMember[]
+  assignedTasks     Task[]            @relation("AssignedTasks")
+  authoredPosts     Post[]            @relation("AuthoredPosts")
+  companyMembers    CompanyMember[]
+  sessions          Session[]
+  socialAccounts    SocialAccount[]
+  oauthCredentials  OAuthCredential[]
 }
 
 // =============================
@@ -113,18 +116,25 @@ model CompanyMember {
 // =============================
 
 model SocialAccount {
-  id          Int            @id @default(autoincrement())
-  companyId   Int
-  platform    SocialPlatform
-  accountName String
-  connected   Boolean        @default(false)
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  id                Int            @id @default(autoincrement())
+  userId            Int?
+  companyId         Int?
+  platform          SocialPlatform
+  platformAccountId String?
+  accountName       String
+  avatarUrl         String?
+  profileUrl        String?
+  connected         Boolean        @default(false)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
 
-  company    Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user       User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company    Company?         @relation(fields: [companyId], references: [id], onDelete: Cascade)
   credential OAuthCredential?
 
+  @@index([userId])
   @@index([companyId])
+  @@index([userId, platform])
 }
 
 // =============================
@@ -133,7 +143,8 @@ model SocialAccount {
 
 model OAuthCredential {
   id              Int            @id @default(autoincrement())
-  companyId       Int
+  userId          Int?
+  companyId       Int?
   socialAccountId Int?           @unique
   platform        SocialPlatform
   accessToken     String         @db.Text
@@ -143,9 +154,11 @@ model OAuthCredential {
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 
-  company       Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user          User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company       Company?       @relation(fields: [companyId], references: [id], onDelete: Cascade)
   socialAccount SocialAccount? @relation(fields: [socialAccountId], references: [id], onDelete: Cascade)
 
+  @@index([userId, platform])
   @@index([companyId, platform])
 }
 
@@ -280,4 +293,21 @@ model WorkspaceSetting {
   updatedAt       DateTime @updatedAt
 
   company Company? @relation(fields: [companyId], references: [id], onDelete: Cascade)
+}
+
+// =============================
+// SESSION (AUTH)
+// =============================
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    Int
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
 }

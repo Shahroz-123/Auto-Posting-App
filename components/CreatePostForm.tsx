@@ -76,19 +76,21 @@ export default function CreatePostForm() {
     }
   };
 
-  const loadSocialAccounts = (cId: string) => {
-    fetch(`/api/social-accounts?companyId=${cId}`)
+  const loadSocialAccounts = () => {
+    fetch("/api/social-accounts")
       .then((res) => res.json())
       .then((data) => {
-        if (Array.isArray(data)) setSocialAccounts(data);
+        if (Array.isArray(data)) {
+          setSocialAccounts(data);
+        } else if (Array.isArray(data?.accounts)) {
+          setSocialAccounts(data.accounts);
+        }
       })
-      .catch((err) => console.error("Failed to load company social accounts:", err));
+      .catch((err) => console.error("Failed to load social accounts:", err));
   };
 
   useEffect(() => {
-    if (companyId) {
-      loadSocialAccounts(companyId);
-    }
+    loadSocialAccounts();
   }, [companyId]);
 
   useEffect(() => {
@@ -133,6 +135,39 @@ export default function CreatePostForm() {
   const [scheduledDate, setScheduledDate] = useState("");
 
   const [scheduledTime, setScheduledTime] = useState("10:00");
+
+  const [minDate, setMinDate] = useState("");
+
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    setMinDate(new Date().toLocaleDateString("en-CA"));
+  }, []);
+
+  const applySchedulePreset = (preset: "1h" | "today6pm" | "tomorrow10am" | "nextMon9am") => {
+    const now = new Date();
+    const target = new Date(now);
+    if (preset === "1h") {
+      target.setHours(now.getHours() + 1, Math.ceil(now.getMinutes() / 5) * 5, 0, 0);
+    } else if (preset === "today6pm") {
+      target.setHours(18, 0, 0, 0);
+      if (target.getTime() <= now.getTime()) {
+        target.setDate(target.getDate() + 1);
+      }
+    } else if (preset === "tomorrow10am") {
+      target.setDate(now.getDate() + 1);
+      target.setHours(10, 0, 0, 0);
+    } else if (preset === "nextMon9am") {
+      const daysUntilMon = (8 - now.getDay()) % 7 || 7;
+      target.setDate(now.getDate() + daysUntilMon);
+      target.setHours(9, 0, 0, 0);
+    }
+    setPublishMode("schedule");
+    setScheduledDate(target.toLocaleDateString("en-CA"));
+    setScheduledTime(
+      `${String(target.getHours()).padStart(2, "0")}:${String(target.getMinutes()).padStart(2, "0")}`
+    );
+  };
 
   const [activePlatform, setActivePlatform] =
     useState<SocialPlatform>("instagram");
@@ -313,6 +348,7 @@ export default function CreatePostForm() {
     };
 
     try {
+      setSubmitting(true);
       let finalMediaUrl: string | null = selectedLibraryMedia?.fileUrl || null;
       if (media) {
         const formData = new FormData();
@@ -345,26 +381,33 @@ export default function CreatePostForm() {
       });
 
       if (!res.ok) {
-        throw new Error("Failed to save post in database.");
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(errJson.error || "Failed to save post in database.");
       }
 
       const createdPost = await res.json();
 
+      let publishNotice = "";
       if (mode === "now" && createdPost?.id) {
-        try {
-          await fetch("/api/posts/publish", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ postId: createdPost.id }),
-          });
-        } catch (pubErr) {
-          console.error("Auto publish error:", pubErr);
+        const pubRes = await fetch("/api/posts/publish", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ postId: createdPost.id }),
+        });
+        const pubJson = await pubRes.json().catch(() => ({}));
+        if (!pubRes.ok || !pubJson.success) {
+          throw new Error(
+            pubJson.message ||
+              pubJson.error ||
+              "Post saved, but publishing to connected social accounts failed."
+          );
         }
+        publishNotice = pubJson.message;
       }
 
       setMessage(
         mode === "now"
-          ? "✅ Post generated & published across connected channels in Neon DB!"
+          ? `✅ ${publishNotice || "Post published to connected channels!"}`
           : mode === "schedule"
             ? "✅ Post generated & scheduled in Neon DB!"
             : "✅ Post generated & saved as Draft in Neon DB!"
@@ -372,6 +415,8 @@ export default function CreatePostForm() {
     } catch (err: any) {
       console.error(err);
       setMessage(`Database save notice: ${err.message}`);
+    } finally {
+      setSubmitting(false);
     }
 
   }
@@ -405,11 +450,11 @@ export default function CreatePostForm() {
       {/* Page Heading */}
 
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
           Create & Publish
         </h1>
 
-        <p className="mt-1 text-sm text-gray-500">
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
           Create content once and manage publishing
           across multiple social media platforms.
         </p>
@@ -425,16 +470,16 @@ export default function CreatePostForm() {
         <div className="space-y-6 xl:col-span-2">
 
           {/* Quick AI Post Generator by Description */}
-          <section className="rounded-2xl border-2 border-purple-200 bg-gradient-to-br from-purple-50/80 via-white to-green-50/50 p-6 shadow-sm">
+          <section className="rounded-2xl border-2 border-purple-200 bg-gradient-to-br from-purple-50/80 via-white to-green-50/50 p-6 shadow-sm dark:border-purple-800/60 dark:from-purple-950/40 dark:via-gray-900 dark:to-green-950/30">
             <div className="flex items-center gap-2.5 mb-2">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-600 text-white shadow-xs">
                 <Sparkles size={18} />
               </div>
               <div>
-                <h2 className="text-base font-bold text-gray-900">
+                <h2 className="text-base font-bold text-gray-900 dark:text-white">
                   Generate Complete Post from Description
                 </h2>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-gray-500 dark:text-gray-400">
                   Type your post idea below. AI will instantly generate caption, trending hashtags, and social channel variations.
                 </p>
               </div>
@@ -446,12 +491,12 @@ export default function CreatePostForm() {
                 onChange={(e) => setQuickPrompt(e.target.value)}
                 placeholder="e.g. Announce a limited-time 25% discount on all services for next weekend with free booking consultation."
                 rows={2}
-                className="w-full rounded-xl border border-gray-300 bg-white p-3 text-sm outline-none focus:border-purple-600 focus:ring-1 focus:ring-purple-600"
+                className="w-full rounded-xl border border-gray-300 bg-white p-3 text-sm text-gray-900 outline-none focus:border-purple-600 focus:ring-1 focus:ring-purple-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
               />
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <p className="text-xs text-gray-600">
-                  Active Client: <strong className="text-purple-900">{selectedCompany?.name || "Selected Company"}</strong> ({selectedCompany?.industry})
+                <p className="text-xs text-gray-600 dark:text-gray-400">
+                  Active Client: <strong className="text-purple-900 dark:text-purple-300">{selectedCompany?.name || "Selected Company"}</strong> ({selectedCompany?.industry})
                 </p>
 
                 <button
@@ -473,16 +518,16 @@ export default function CreatePostForm() {
 
           {/* Company Selection */}
 
-          <section className="rounded-xl border bg-white p-5">
+          <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
 
-            <h2 className="mb-4 font-semibold">
+            <h2 className="mb-4 font-semibold text-gray-900 dark:text-white">
               1. Select Company
             </h2>
 
             <select
               value={companyId}
               onChange={(e) => setCompanyId(e.target.value)}
-              className="w-full rounded-lg border p-3 outline-none focus:ring-2 focus:ring-green-500"
+              className="w-full rounded-lg border border-gray-200 bg-white p-3 text-gray-900 outline-none focus:ring-2 focus:ring-green-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
             >
 
               {companiesList.map((company) => (
@@ -498,7 +543,7 @@ export default function CreatePostForm() {
 
             </select>
 
-            <p className="mt-2 text-xs text-gray-500">
+            <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
               Selected workspace: {selectedCompany?.name}
             </p>
 
@@ -507,24 +552,24 @@ export default function CreatePostForm() {
 
           {/* Platform Selection */}
 
-          <section className="rounded-xl border bg-white p-5">
+          <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
 
             <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-              <h2 className="font-semibold">
+              <h2 className="font-semibold text-gray-900 dark:text-white">
                 2. Select Platforms
               </h2>
 
               <button
                 type="button"
                 onClick={() => setIsConnectModalOpen(true)}
-                className="text-xs font-semibold text-green-700 hover:text-green-800 flex items-center gap-1.5 rounded-lg bg-green-50 px-2.5 py-1 border border-green-200"
+                className="text-xs font-semibold text-green-700 hover:text-green-800 flex items-center gap-1.5 rounded-lg bg-green-50 px-2.5 py-1 border border-green-200 dark:bg-green-950/60 dark:text-green-300 dark:border-green-800"
               >
                 <span>⚡ Connect / Manage Accounts</span>
               </button>
             </div>
 
-            <p className="mb-4 text-xs text-gray-500">
-              Accounts configured for <span className="font-medium text-gray-800">{selectedCompany?.name || "Selected Company"}</span>.
+            <p className="mb-4 text-xs text-gray-500 dark:text-gray-400">
+              Accounts configured for <span className="font-medium text-gray-800 dark:text-gray-200">{selectedCompany?.name || "Selected Company"}</span>.
             </p>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
@@ -551,12 +596,12 @@ export default function CreatePostForm() {
                     }
                     className={`rounded-xl border p-4 text-left transition ${
                       isSelected
-                        ? "border-green-600 bg-green-50/70"
-                        : "border-gray-200 hover:bg-gray-50"
+                        ? "border-green-600 bg-green-50/70 dark:bg-green-950/40 dark:border-green-500"
+                        : "border-gray-200 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-800/70"
                     }`}
                   >
 
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between text-gray-800 dark:text-gray-200">
 
                       <Icon size={23} />
 
@@ -569,17 +614,17 @@ export default function CreatePostForm() {
 
                     </div>
 
-                    <p className="mt-3 text-sm font-semibold">
+                    <p className="mt-3 text-sm font-semibold text-gray-900 dark:text-white">
                       {platform.name}
                     </p>
 
                     <div className="mt-1">
                       {connectedAcc ? (
-                        <span className="inline-block rounded-md bg-green-100/80 px-1.5 py-0.5 text-[10px] font-semibold text-green-800 truncate max-w-full">
+                        <span className="inline-block rounded-md bg-green-100/80 px-1.5 py-0.5 text-[10px] font-semibold text-green-800 truncate max-w-full dark:bg-green-950 dark:text-green-300">
                           ✓ {connectedAcc.accountName}
                         </span>
                       ) : (
-                        <span className="inline-block rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700">
+                        <span className="inline-block rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
                           Not connected
                         </span>
                       )}
@@ -593,7 +638,7 @@ export default function CreatePostForm() {
 
             </div>
 
-            <p className="mt-3 text-xs text-gray-500">
+            <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
               {selectedPlatforms.length} platforms selected
             </p>
 
@@ -602,16 +647,16 @@ export default function CreatePostForm() {
 
           {/* Caption Editor */}
 
-          <section className="rounded-xl border bg-white p-5">
+          <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
 
             <div className="mb-4 flex items-center justify-between">
 
               <div>
-                <h2 className="font-semibold">
+                <h2 className="font-semibold text-gray-900 dark:text-white">
                   3. Write Your Content
                 </h2>
 
-                <p className="mt-1 text-sm text-gray-500">
+                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
                   Create your main caption.
                 </p>
               </div>
@@ -619,7 +664,7 @@ export default function CreatePostForm() {
               <button
                 type="button"
                 onClick={() => setIsAIModalOpen(true)}
-                className="flex items-center gap-2 rounded-lg bg-purple-50 px-3 py-2 text-sm font-semibold text-purple-700 hover:bg-purple-100 transition border border-purple-200"
+                className="flex items-center gap-2 rounded-lg bg-purple-50 px-3 py-2 text-sm font-semibold text-purple-700 hover:bg-purple-100 transition border border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-800 dark:hover:bg-purple-950"
               >
                 <Sparkles size={16} />
                 <span>AI Generate</span>
@@ -633,10 +678,10 @@ export default function CreatePostForm() {
               placeholder="Write something interesting about your company or product..."
               rows={7}
               maxLength={5000}
-              className="w-full resize-y rounded-lg border p-4 text-sm outline-none focus:ring-2 focus:ring-green-500"
+              className="w-full resize-y rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-900 outline-none focus:ring-2 focus:ring-green-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
             />
 
-            <div className="mt-2 flex justify-between text-xs text-gray-500">
+            <div className="mt-2 flex justify-between text-xs text-gray-500 dark:text-gray-400">
 
               <span>
                 Main caption
@@ -653,7 +698,7 @@ export default function CreatePostForm() {
 
             <div className="mt-5">
 
-              <label className="mb-2 block text-sm font-medium">
+              <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                 Hashtags
               </label>
 
@@ -661,7 +706,7 @@ export default function CreatePostForm() {
                 value={hashtags}
                 onChange={(e) => setHashtags(e.target.value)}
                 placeholder="#Marketing #Business"
-                className="w-full rounded-lg border p-3 text-sm outline-none focus:ring-2 focus:ring-green-500"
+                className="w-full rounded-lg border border-gray-200 bg-white p-3 text-sm text-gray-900 outline-none focus:ring-2 focus:ring-green-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
               />
 
             </div>
@@ -671,13 +716,13 @@ export default function CreatePostForm() {
 
           {/* Platform-specific captions */}
 
-          <section className="rounded-xl border bg-white p-5">
+          <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
 
-            <h2 className="font-semibold">
+            <h2 className="font-semibold text-gray-900 dark:text-white">
               4. Customize For Each Platform
             </h2>
 
-            <p className="mb-4 mt-1 text-sm text-gray-500">
+            <p className="mb-4 mt-1 text-sm text-gray-500 dark:text-gray-400">
               Optionally write different captions for each platform.
               Empty custom captions use your main caption.
             </p>
@@ -694,10 +739,10 @@ export default function CreatePostForm() {
                     type="button"
                     key={platform}
                     onClick={() => setActivePlatform(platform)}
-                    className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm ${
+                    className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm capitalize ${
                       activePlatform === platform
-                        ? "border-green-600 bg-green-50 text-green-800"
-                        : "border-gray-200"
+                        ? "border-green-600 bg-green-50 text-green-800 dark:bg-green-950/60 dark:text-green-300"
+                        : "border-gray-200 text-gray-700 dark:border-gray-700 dark:text-gray-300"
                     }`}
                   >
 
@@ -717,7 +762,7 @@ export default function CreatePostForm() {
 
               <div className="mt-4">
 
-                <label className="mb-2 block text-sm font-medium">
+                <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                   {activePlatformName} Caption
                 </label>
 
@@ -731,7 +776,7 @@ export default function CreatePostForm() {
                     )
                   }
                   placeholder={`Custom caption for ${activePlatformName}. Leave empty to use the main caption.`}
-                  className="w-full rounded-lg border p-3 text-sm outline-none focus:ring-2 focus:ring-green-500"
+                  className="w-full rounded-lg border border-gray-200 bg-white p-3 text-sm text-gray-900 outline-none focus:ring-2 focus:ring-green-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                 />
 
               </div>
@@ -743,35 +788,35 @@ export default function CreatePostForm() {
 
           {/* Media Upload */}
 
-          <section className="rounded-xl border bg-white p-5">
+          <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
 
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-semibold">
+              <h2 className="font-semibold text-gray-900 dark:text-white">
                 5. Upload Media
               </h2>
 
               <button
                 type="button"
                 onClick={openLibraryModal}
-                className="flex items-center gap-1.5 rounded-lg border border-green-200 bg-green-50 px-3 py-1.5 text-xs font-semibold text-green-700 hover:bg-green-100 transition"
+                className="flex items-center gap-1.5 rounded-lg border border-green-200 bg-green-50 px-3 py-1.5 text-xs font-semibold text-green-700 hover:bg-green-100 transition dark:border-green-800 dark:bg-green-950/50 dark:text-green-300 dark:hover:bg-green-900/50"
               >
                 <ImagePlus size={14} />
                 <span>Choose from Media Library</span>
               </button>
             </div>
 
-            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 p-8 transition hover:border-green-600 hover:bg-green-50">
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 p-8 transition hover:border-green-600 hover:bg-green-50 dark:border-gray-700 dark:hover:border-green-500 dark:hover:bg-green-950/30">
 
               <ImagePlus
                 size={35}
-                className="text-green-700"
+                className="text-green-700 dark:text-green-400"
               />
 
-              <p className="mt-3 text-sm font-medium">
+              <p className="mt-3 text-sm font-medium text-gray-800 dark:text-gray-200">
                 Click to upload an image or video
               </p>
 
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                 PNG, JPG, WEBP or MP4. Maximum 50 MB.
               </p>
 
@@ -818,9 +863,9 @@ export default function CreatePostForm() {
 
             {media && (
 
-              <div className="mt-4 flex items-center justify-between rounded-lg border p-3">
+              <div className="mt-4 flex items-center justify-between rounded-lg border border-gray-200 p-3 dark:border-gray-700">
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 text-gray-800 dark:text-gray-200">
 
                   <ImagePlus size={20} />
 
@@ -829,7 +874,7 @@ export default function CreatePostForm() {
                       {media.name}
                     </p>
 
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
                       {(media.size / 1024 / 1024).toFixed(2)} MB
                     </p>
                   </div>
@@ -858,9 +903,9 @@ export default function CreatePostForm() {
 
           {/* Live Preview */}
 
-          <section className="rounded-xl border bg-white p-5">
+          <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
 
-            <h2 className="mb-4 font-semibold">
+            <h2 className="mb-4 font-semibold text-gray-900 dark:text-white">
               Live Preview
             </h2>
 
@@ -880,8 +925,8 @@ export default function CreatePostForm() {
                     onClick={() => setActivePlatform(platform)}
                     className={`rounded-lg border p-2 ${
                       activePlatform === platform
-                        ? "border-green-600 bg-green-50"
-                        : "border-gray-200"
+                        ? "border-green-600 bg-green-50 text-green-800 dark:bg-green-950/60 dark:text-green-300"
+                        : "border-gray-200 text-gray-700 dark:border-gray-700 dark:text-gray-300"
                     }`}
                     title={platform}
                   >
@@ -896,23 +941,29 @@ export default function CreatePostForm() {
 
             {/* Social Post Preview */}
 
-            <div className="overflow-hidden rounded-xl border">
+            <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-800 dark:bg-gray-950">
 
               {/* Account Header */}
 
               <div className="flex items-center gap-3 p-3">
 
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 font-bold text-green-800">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 font-bold text-green-800 dark:bg-green-950 dark:text-green-300">
                   {selectedCompany?.initials || selectedCompany?.name?.slice(0, 2).toUpperCase() || "MH"}
                 </div>
 
                 <div>
-                  <p className="text-sm font-semibold">
+                  <p className="text-sm font-semibold text-gray-900 dark:text-white">
                     {selectedCompany?.name}
                   </p>
 
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
                     {activePlatformName}
+                    {publishMode === "schedule" && scheduledDate && (
+                      <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+                        <Clock3 size={10} />
+                        {scheduledDate} {scheduledTime}
+                      </span>
+                    )}
                   </p>
                 </div>
 
@@ -922,7 +973,7 @@ export default function CreatePostForm() {
 
               {previewUrl && (
 
-                <div className="bg-gray-100">
+                <div className="bg-gray-100 dark:bg-gray-800">
 
                   {media?.type.startsWith("video/") || selectedLibraryMedia?.fileType === "video" ? (
 
@@ -948,7 +999,7 @@ export default function CreatePostForm() {
 
               {!previewUrl && (
 
-                <div className="flex h-48 flex-col items-center justify-center bg-gray-50 text-gray-400">
+                <div className="flex h-48 flex-col items-center justify-center bg-gray-50 text-gray-400 dark:bg-gray-900 dark:text-gray-500">
 
                   <ImagePlus size={35} />
 
@@ -964,12 +1015,12 @@ export default function CreatePostForm() {
 
               <div className="space-y-3 p-4">
 
-                <p className="whitespace-pre-wrap text-sm">
+                <p className="whitespace-pre-wrap text-sm text-gray-800 dark:text-gray-200">
                   {currentCaption ||
                     "Your caption will appear here..."}
                 </p>
 
-                <p className="whitespace-pre-wrap text-sm text-blue-600">
+                <p className="whitespace-pre-wrap text-sm text-blue-600 dark:text-blue-400">
                   {hashtags}
                 </p>
 
@@ -982,9 +1033,9 @@ export default function CreatePostForm() {
 
           {/* Publishing Options */}
 
-          <section className="rounded-xl border bg-white p-5">
+          <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
 
-            <h2 className="mb-4 font-semibold">
+            <h2 className="mb-4 font-semibold text-gray-900 dark:text-white">
               Publishing Options
             </h2>
 
@@ -993,21 +1044,21 @@ export default function CreatePostForm() {
             <button
               type="button"
               onClick={() => setPublishMode("now")}
-              className={`mb-3 flex w-full items-center gap-3 rounded-lg border p-3 text-left ${
+              className={`mb-3 flex w-full items-center gap-3 rounded-lg border p-3 text-left transition ${
                 publishMode === "now"
-                  ? "border-green-600 bg-green-50"
-                  : "border-gray-200"
+                  ? "border-green-600 bg-green-50 dark:bg-green-950/40 dark:border-green-500"
+                  : "border-gray-200 dark:border-gray-800 dark:hover:bg-gray-800/60"
               }`}
             >
 
-              <Send size={19} />
+              <Send size={19} className="text-gray-700 dark:text-gray-300" />
 
               <div>
-                <p className="text-sm font-semibold">
+                <p className="text-sm font-semibold text-gray-900 dark:text-white">
                   Publish Now
                 </p>
 
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-gray-500 dark:text-gray-400">
                   Prepare immediate publishing
                 </p>
               </div>
@@ -1019,22 +1070,29 @@ export default function CreatePostForm() {
 
             <button
               type="button"
-              onClick={() => setPublishMode("schedule")}
-              className={`mb-3 flex w-full items-center gap-3 rounded-lg border p-3 text-left ${
+              onClick={() => {
+                setPublishMode("schedule");
+                if (!scheduledDate) {
+                  const tomorrow = new Date();
+                  tomorrow.setDate(tomorrow.getDate() + 1);
+                  setScheduledDate(tomorrow.toLocaleDateString("en-CA"));
+                }
+              }}
+              className={`mb-3 flex w-full items-center gap-3 rounded-lg border p-3 text-left transition ${
                 publishMode === "schedule"
-                  ? "border-green-600 bg-green-50"
-                  : "border-gray-200"
+                  ? "border-green-600 bg-green-50 dark:bg-green-950/40 dark:border-green-500"
+                  : "border-gray-200 dark:border-gray-800 dark:hover:bg-gray-800/60"
               }`}
             >
 
-              <CalendarDays size={19} />
+              <CalendarDays size={19} className="text-gray-700 dark:text-gray-300" />
 
               <div>
-                <p className="text-sm font-semibold">
+                <p className="text-sm font-semibold text-gray-900 dark:text-white">
                   Schedule Post
                 </p>
 
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-gray-500 dark:text-gray-400">
                   Choose a future publishing date
                 </p>
               </div>
@@ -1047,21 +1105,21 @@ export default function CreatePostForm() {
             <button
               type="button"
               onClick={() => setPublishMode("draft")}
-              className={`flex w-full items-center gap-3 rounded-lg border p-3 text-left ${
+              className={`flex w-full items-center gap-3 rounded-lg border p-3 text-left transition ${
                 publishMode === "draft"
-                  ? "border-green-600 bg-green-50"
-                  : "border-gray-200"
+                  ? "border-green-600 bg-green-50 dark:bg-green-950/40 dark:border-green-500"
+                  : "border-gray-200 dark:border-gray-800 dark:hover:bg-gray-800/60"
               }`}
             >
 
-              <Save size={19} />
+              <Save size={19} className="text-gray-700 dark:text-gray-300" />
 
               <div>
-                <p className="text-sm font-semibold">
+                <p className="text-sm font-semibold text-gray-900 dark:text-white">
                   Save as Draft
                 </p>
 
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-gray-500 dark:text-gray-400">
                   Save content without publishing
                 </p>
               </div>
@@ -1073,26 +1131,49 @@ export default function CreatePostForm() {
 
             {publishMode === "schedule" && (
 
-              <div className="mt-5 space-y-3">
+              <div className="mt-5 space-y-3 rounded-xl border border-green-200 bg-green-50/40 p-4 dark:border-green-900/50 dark:bg-green-950/20">
 
                 <div>
-                  <label className="mb-2 block text-sm font-medium">
+                  <p className="mb-2 text-xs font-bold uppercase tracking-wider text-green-800 dark:text-green-300">
+                    Quick Schedule Presets
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      { id: "1h", label: "In 1 Hour" },
+                      { id: "today6pm", label: "Today 6:00 PM" },
+                      { id: "tomorrow10am", label: "Tomorrow 10 AM" },
+                      { id: "nextMon9am", label: "Next Mon 9 AM" },
+                    ].map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => applySchedulePreset(preset.id as any)}
+                        className="rounded-lg border border-green-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-green-800 transition hover:bg-green-100 dark:border-green-800 dark:bg-gray-900 dark:text-green-300 dark:hover:bg-green-950/60"
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
                     Publishing Date
                   </label>
 
                   <input
                     type="date"
                     value={scheduledDate}
-                    min={new Date().toLocaleDateString("en-CA")}
+                    min={minDate}
                     onChange={(e) =>
                       setScheduledDate(e.target.value)
                     }
-                    className="w-full rounded-lg border p-3 text-sm"
+                    className="w-full rounded-lg border border-gray-200 bg-white p-2.5 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-medium">
+                  <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
                     Publishing Time
                   </label>
 
@@ -1102,12 +1183,24 @@ export default function CreatePostForm() {
                     onChange={(e) =>
                       setScheduledTime(e.target.value)
                     }
-                    className="w-full rounded-lg border p-3 text-sm"
+                    className="w-full rounded-lg border border-gray-200 bg-white p-2.5 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                   />
                 </div>
 
-                <p className="text-xs text-gray-500">
-                  Time is currently interpreted in your browser's local timezone.
+                {scheduledDate && scheduledTime && (
+                  <div className="rounded-lg bg-white p-2.5 text-xs font-medium text-gray-700 border border-gray-200 dark:bg-gray-900 dark:border-gray-800 dark:text-gray-300">
+                    Scheduled for:{" "}
+                    <strong className="text-green-700 dark:text-green-400">
+                      {new Date(`${scheduledDate}T${scheduledTime}:00`).toLocaleString([], {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      })}
+                    </strong>
+                  </div>
+                )}
+
+                <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                  Time uses your browser&apos;s local timezone. Scheduled posts auto-publish via the scheduler.
                 </p>
 
               </div>
@@ -1117,14 +1210,14 @@ export default function CreatePostForm() {
 
             {/* Selected Platforms Summary */}
 
-            <div className="mt-5 border-t pt-4">
+            <div className="mt-5 border-t border-gray-200 pt-4 dark:border-gray-800">
 
               <div className="flex justify-between text-sm">
-                <span className="text-gray-500">
+                <span className="text-gray-500 dark:text-gray-400">
                   Selected platforms
                 </span>
 
-                <span className="font-semibold">
+                <span className="font-semibold text-gray-900 dark:text-white">
                   {selectedPlatforms.length}
                 </span>
               </div>
@@ -1135,7 +1228,7 @@ export default function CreatePostForm() {
 
                   <span
                     key={platform}
-                    className="rounded-full bg-gray-100 px-3 py-1 text-xs capitalize"
+                    className="rounded-full bg-gray-100 px-3 py-1 text-xs capitalize text-gray-700 dark:bg-gray-800 dark:text-gray-300"
                   >
                     {platform}
                   </span>
@@ -1151,9 +1244,11 @@ export default function CreatePostForm() {
 
             <button
               type="button"
+              disabled={submitting}
               onClick={() => handleSubmit(publishMode)}
-              className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-green-700 py-3 font-semibold text-white transition hover:bg-green-800"
+              className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-green-700 py-3 font-semibold text-white transition hover:bg-green-800 disabled:opacity-60"
             >
+              {submitting && <Loader2 size={16} className="animate-spin" />}
 
               {publishMode === "now" && (
                 <>
@@ -1185,7 +1280,7 @@ export default function CreatePostForm() {
 
               <div
                 role="status"
-                className="mt-4 rounded-lg bg-green-50 p-3 text-sm text-green-800"
+                className="mt-4 rounded-lg bg-green-50 p-3 text-sm text-green-800 dark:bg-green-950/50 dark:text-green-300"
               >
                 {message}
               </div>
@@ -1209,7 +1304,7 @@ export default function CreatePostForm() {
           }}
           isOpen={isConnectModalOpen}
           onClose={() => setIsConnectModalOpen(false)}
-          onUpdated={() => loadSocialAccounts(companyId)}
+          onUpdated={() => loadSocialAccounts()}
         />
       )}
 

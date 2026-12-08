@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import Sidebar from "@/components/Sidebar";
-import Header from "@/components/Header";
+import Script from "next/script";
+import AppShell from "@/components/AppShell";
 import { UserRoleProvider } from "@/components/UserRoleContext";
+import { ThemeProvider } from "@/components/ThemeContext";
+import { AuthProvider } from "@/components/AuthContext";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,6 +12,20 @@ export const metadata: Metadata = {
     "Centralized digital marketing management for multiple companies.",
 };
 
+const themeInitScript = `
+(function() {
+  try {
+    var mode = localStorage.getItem("markethub_theme") || "light";
+    var isDark = mode === "dark" || (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    if (isDark) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  } catch (e) {}
+})();
+`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -17,16 +33,17 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="min-h-screen bg-gray-50 text-gray-900 antialiased" suppressHydrationWarning>
-        <UserRoleProvider>
-          <div className="flex min-h-screen">
-            <Sidebar />
-            <div className="flex min-w-0 flex-1 flex-col">
-              <Header />
-              <div className="flex-1">{children}</div>
-            </div>
-          </div>
-        </UserRoleProvider>
+      <body className="min-h-screen bg-gray-50 text-gray-900 antialiased transition-colors duration-200 dark:bg-gray-950 dark:text-gray-100" suppressHydrationWarning>
+        <Script id="markethub-theme-init" strategy="beforeInteractive">
+          {themeInitScript}
+        </Script>
+        <ThemeProvider>
+          <AuthProvider>
+            <UserRoleProvider>
+              <AppShell>{children}</AppShell>
+            </UserRoleProvider>
+          </AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

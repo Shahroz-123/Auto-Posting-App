@@ -1,143 +1,187 @@
 import { NextResponse } from "next/server";
+import { getSession } from "@/lib/auth";
+import { decryptToken } from "@/lib/crypto";
 import { prisma } from "@/lib/prisma";
-import { SocialPlatform } from "@prisma/client";
+import {
+  OAUTH_PROVIDERS,
+  getProviderCredentials,
+  revokePlatformToken,
+} from "@/lib/oauth/providers";
+import { toOAuthPlatformKey } from "@/lib/oauth/account-token";
 
+/**
+ * GET /api/social-accounts
+ * Returns the authenticated user's connected social accounts (NEVER exposing tokens)
+ * along with OAuth provider configuration metadata.
+ */
 export async function GET(req: Request) {
   try {
-    const { searchParams } = new URL(req.url);
-    const companyId = searchParams.get("companyId");
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
 
-    const where = companyId ? { companyId: Number(companyId) } : {};
+    const { searchParams } = new URL(req.url);
+    const companyIdParam = searchParams.get("companyId");
+    const companyId =
+      companyIdParam && !Number.isNaN(Number(companyIdParam))
+        ? Number(companyIdParam)
+        : undefined;
 
     const accounts = await prisma.socialAccount.findMany({
-      where,
-      include: {
-        credential: true,
+      where: {
+        userId: session.userId,
+        ...(companyId !== undefined ? { companyId } : {}),
+      },
+      select: {
+        id: true,
+        userId: true,
+        companyId: true,
+        platform: true,
+        platformAccountId: true,
+        accountName: true,
+        avatarUrl: true,
+        profileUrl: true,
+        connected: true,
+        createdAt: true,
+        updatedAt: true,
         company: {
           select: { id: true, name: true, initials: true },
         },
+        credential: {
+          select: {
+            tokenExpiresAt: true,
+            scope: true,
+            refreshToken: true,
+            updatedAt: true,
+          },
+        },
       },
-      orderBy: { id: "asc" },
+      orderBy: [{ platform: "asc" }, { createdAt: "desc" }],
     });
 
-    return NextResponse.json(accounts);
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    const safeAccounts = accounts.map((acc) => {
+      const expiresAt = acc.credential?.tokenExpiresAt ?? null;
+      const isExpired = expiresAt !== null && expiresAt.getTime() <= Date.now();
+      const isExpiringSoon =
+        expiresAt !== null &&
+        !isExpired &&
+        expiresAt.getTime() <= Date.now() + 24 * 60 * 60 * 1000;
+
+      return {
+        id: acc.id,
+        userId: acc.userId,
+        companyId: acc.companyId,
+        platform: acc.platform,
+        platformAccountId: acc.platformAccountId,
+        accountName: acc.accountName,
+        avatarUrl: acc.avatarUrl,
+        profileUrl: acc.profileUrl,
+        connected: acc.connected,
+        createdAt: acc.createdAt,
+        updatedAt: acc.updatedAt,
+        company: acc.company,
+        tokenExpiresAt: expiresAt,
+        scope: acc.credential?.scope ?? null,
+        hasRefreshToken: Boolean(acc.credential?.refreshToken),
+        isExpired,
+        isExpiringSoon,
+      };
+    });
+
+    const providers = Object.values(OAUTH_PROVIDERS).map((p) => ({
+      key: p.key,
+      enumName: p.enumName,
+      displayName: p.displayName,
+      scopes: p.scopes,
+      usesPKCE: p.usesPKCE,
+      supportsRefresh: p.supportsRefresh,
+      supportsRevoke: p.supportsRevoke,
+      portalName: p.portalName,
+      approvalNote: p.approvalNote,
+      configured: Boolean(getProviderCredentials(p.key)),
+    }));
+
+    return NextResponse.json({
+      accounts: safeAccounts,
+      providers,
+    });
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : "Failed to load social accounts.";
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }
 
-export async function POST(req: Request) {
+/**
+ * DELETE /api/social-accounts?id=<accountId>
+ * Disconnects an account, revokes OAuth token where supported, and removes stored credentials.
+ */
+export async function DELETE(req: Request) {
   try {
-    const body = await req.json();
-    const { companyId, platform, accountName, accessToken, connected = true } = body;
-
-    if (!companyId || !platform || !accountName) {
-      return NextResponse.json(
-        { error: "companyId, platform, and accountName are required" },
-        { status: 400 }
-      );
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const platformEnum = platform.toUpperCase() as SocialPlatform;
+    const { searchParams } = new URL(req.url);
+    const idParam = searchParams.get("id");
+    const hardDelete = searchParams.get("hard") === "true";
 
-    // Check if an account already exists for this company + platform
-    const existing = await prisma.socialAccount.findFirst({
-      where: {
-        companyId: Number(companyId),
-        platform: platformEnum,
-      },
+    if (!idParam || Number.isNaN(Number(idParam))) {
+      return NextResponse.json({ error: "Valid account id is required." }, { status: 400 });
+    }
+
+    const accountId = Number(idParam);
+    const account = await prisma.socialAccount.findUnique({
+      where: { id: accountId },
       include: { credential: true },
     });
 
-    let socialAccount;
+    if (!account) {
+      return NextResponse.json({ error: "Social account not found." }, { status: 404 });
+    }
 
-    if (existing) {
-      socialAccount = await prisma.socialAccount.update({
-        where: { id: existing.id },
-        data: {
-          accountName,
-          connected: Boolean(connected),
-        },
-      });
+    if (account.userId !== session.userId && session.role !== "ADMIN") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
 
-      if (accessToken) {
-        if (existing.credential) {
-          await prisma.oAuthCredential.update({
-            where: { id: existing.credential.id },
-            data: { accessToken, updatedAt: new Date() },
-          });
-        } else {
-          await prisma.oAuthCredential.create({
-            data: {
-              companyId: Number(companyId),
-              socialAccountId: existing.id,
-              platform: platformEnum,
-              accessToken,
-            },
-          });
-        }
+    // Best-effort token revocation on the official platform
+    const platformKey = toOAuthPlatformKey(account.platform);
+    if (platformKey && account.credential?.accessToken) {
+      try {
+        const plainToken = decryptToken(account.credential.accessToken);
+        await revokePlatformToken(platformKey, plainToken);
+      } catch (revokeErr) {
+        console.warn(`[social-accounts DELETE] Token revoke warning:`, revokeErr);
       }
-    } else {
-      socialAccount = await prisma.socialAccount.create({
-        data: {
-          companyId: Number(companyId),
-          platform: platformEnum,
-          accountName,
-          connected: Boolean(connected),
-          credential: accessToken
-            ? {
-                create: {
-                  companyId: Number(companyId),
-                  platform: platformEnum,
-                  accessToken,
-                },
-              }
-            : undefined,
-        },
-        include: { credential: true },
+    }
+
+    // Invalidate/remove stored OAuth tokens
+    if (account.credential) {
+      await prisma.oAuthCredential.delete({
+        where: { id: account.credential.id },
       });
     }
 
-    return NextResponse.json(socialAccount, { status: 200 });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    if (hardDelete) {
+      await prisma.socialAccount.delete({ where: { id: accountId } });
+      return NextResponse.json({
+        success: true,
+        message: "Social account removed and tokens invalidated.",
+      });
+    }
+
+    await prisma.socialAccount.update({
+      where: { id: accountId },
+      data: { connected: false },
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: "Social account disconnected and tokens invalidated.",
+    });
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : "Failed to disconnect account.";
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }
-
-export async function DELETE(req: Request) {
-  try {
-    const { searchParams } = new URL(req.url);
-    const id = searchParams.get("id");
-    const companyId = searchParams.get("companyId");
-    const platform = searchParams.get("platform");
-
-    if (id) {
-      await prisma.socialAccount.delete({
-        where: { id: Number(id) },
-      });
-      return NextResponse.json({ success: true, message: "Account deleted" });
-    }
-
-    if (companyId && platform) {
-      const platformEnum = platform.toUpperCase() as SocialPlatform;
-      await prisma.socialAccount.updateMany({
-        where: {
-          companyId: Number(companyId),
-          platform: platformEnum,
-        },
-        data: {
-          connected: false,
-        },
-      });
-      return NextResponse.json({ success: true, message: "Account disconnected" });
-    }
-
-    return NextResponse.json(
-      { error: "id or (companyId and platform) required" },
-      { status: 400 }
-    );
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
-  }
-}
-

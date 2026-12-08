@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
 import { PostStatus, PublishStatus, SocialPlatform } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { getValidAccountToken } from "@/lib/oauth/account-token";
+import { publishToPlatform } from "@/lib/oauth/publish";
 
-export async function GET(req: Request) {
+export async function GET() {
   return handleCronPublish();
 }
 
-export async function POST(req: Request) {
+export async function POST() {
   return handleCronPublish();
 }
 
@@ -14,7 +16,6 @@ async function handleCronPublish() {
   try {
     const now = new Date();
 
-    // Find all scheduled posts whose time has arrived
     const scheduledPosts = await prisma.post.findMany({
       where: {
         status: PostStatus.SCHEDULED,
@@ -37,34 +38,66 @@ async function handleCronPublish() {
       let hasSuccess = false;
       const logs = [];
 
+      // Prefer author's connected accounts; fall back to company-linked connected accounts
+      const authorAccounts = post.authorId
+        ? await prisma.socialAccount.findMany({
+            where: { userId: post.authorId, connected: true },
+          })
+        : [];
+
       for (const platform of post.platforms) {
-        const connectedAccount = post.company.socialAccounts.find(
-          (a) => a.platform === platform && a.connected
-        );
+        const connectedAccount =
+          authorAccounts.find((a) => a.platform === platform && a.connected) ??
+          post.company.socialAccounts.find((a) => a.platform === platform && a.connected);
 
-        const externalId = `${platform.toLowerCase()}_cron_${post.id}_${Date.now()}`;
-        const isConnected = Boolean(connectedAccount);
-        const status = isConnected ? PublishStatus.SUCCESS : PublishStatus.FAILED;
+        let status: PublishStatus = PublishStatus.FAILED;
+        let externalId: string | null = null;
+        let externalUrl: string | null = null;
+        let errorMessage: string | null = null;
 
-        if (isConnected) hasSuccess = true;
+        if (!connectedAccount) {
+          errorMessage = `No connected ${platform} account found for ${post.company.name}.`;
+        } else {
+          const tokenRes = await getValidAccountToken(connectedAccount.id);
+          if (!tokenRes.ok) {
+            errorMessage = tokenRes.error;
+          } else {
+            const pubRes = await publishToPlatform(
+              tokenRes.platformKey,
+              tokenRes.accessToken,
+              {
+                caption: post.caption,
+                hashtags: post.hashtags,
+                mediaUrl: post.mediaUrl,
+                platformAccountId: tokenRes.platformAccountId,
+              }
+            );
+            if (pubRes.success) {
+              status = PublishStatus.SUCCESS;
+              externalId = pubRes.externalId ?? null;
+              externalUrl = pubRes.externalUrl ?? null;
+              hasSuccess = true;
+            } else {
+              errorMessage = pubRes.errorMessage ?? "Platform publishing failed.";
+            }
+          }
+        }
 
         const log = await prisma.publishLog.create({
           data: {
             postId: post.id,
             platform: platform as SocialPlatform,
             status,
-            externalId: isConnected ? externalId : null,
-            externalUrl: `https://${platform.toLowerCase()}.com/post/${externalId}`,
-            errorMessage: isConnected
-              ? null
-              : `Account disconnected for ${post.company.name}`,
-            publishedAt: isConnected ? new Date() : null,
+            externalId,
+            externalUrl,
+            errorMessage,
+            publishedAt: status === PublishStatus.SUCCESS ? new Date() : null,
           },
         });
         logs.push(log);
       }
 
-      const updated = await prisma.post.update({
+      await prisma.post.update({
         where: { id: post.id },
         data: {
           status: hasSuccess ? PostStatus.PUBLISHED : PostStatus.FAILED,
@@ -86,9 +119,9 @@ async function handleCronPublish() {
       results,
       executedAt: now.toISOString(),
     });
-  } catch (error: any) {
-    console.error("Cron auto-publish error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : "Cron auto-publish error";
+    console.error("Cron auto-publish error:", err);
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }
-

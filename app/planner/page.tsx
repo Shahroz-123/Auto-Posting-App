@@ -41,6 +41,11 @@ export default function ContentPlannerPage() {
   const [companies, setCompanies] = useState<{ id: number; name: string; industry: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentWeekIndex, setCurrentWeekIndex] = useState(0);
+  const [todayIso, setTodayIso] = useState("");
+
+  useEffect(() => {
+    setTodayIso(new Date().toISOString().split("T")[0]);
+  }, []);
 
   const fetchPlannerData = async () => {
     try {
@@ -100,7 +105,6 @@ export default function ContentPlannerPage() {
   const weekStart = daysOfWeek[0].date;
   const weekEnd = daysOfWeek[6].date;
   const yearString = daysOfWeek[0].dateObj.getFullYear();
-  const todayIso = new Date().toISOString().split("T")[0];
 
   const filteredPosts = posts.filter((item) => {
     return (
@@ -112,17 +116,17 @@ export default function ContentPlannerPage() {
   const getPlatformIcon = (platform: string) => {
     switch (platform.toLowerCase()) {
       case "instagram":
-        return <Camera size={13} className="text-pink-600" />;
+        return <Camera size={13} className="text-pink-600 dark:text-pink-400" />;
       case "whatsapp":
-        return <MessageCircle size={13} className="text-green-600" />;
+        return <MessageCircle size={13} className="text-green-600 dark:text-green-400" />;
       case "facebook":
-        return <Globe size={13} className="text-blue-600" />;
+        return <Globe size={13} className="text-blue-600 dark:text-blue-400" />;
       case "linkedin":
-        return <BriefcaseBusiness size={13} className="text-blue-700" />;
+        return <BriefcaseBusiness size={13} className="text-blue-700 dark:text-blue-400" />;
       case "tiktok":
-        return <Video size={13} className="text-gray-900" />;
+        return <Video size={13} className="text-gray-900 dark:text-gray-200" />;
       default:
-        return <Globe size={13} className="text-gray-500" />;
+        return <Globe size={13} className="text-gray-500 dark:text-gray-400" />;
     }
   };
 
@@ -134,10 +138,10 @@ export default function ContentPlannerPage() {
       {/* Header */}
       <section className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
             Content Planner & Calendar
           </h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
             Live schedule loaded from Neon PostgreSQL database.
           </p>
         </div>
@@ -152,17 +156,17 @@ export default function ContentPlannerPage() {
       </section>
 
       {/* Controls Bar */}
-      <section className="flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm md:flex-row md:items-center md:justify-between">
+      <section className="flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm md:flex-row md:items-center md:justify-between dark:border-gray-800 dark:bg-gray-900">
         {/* Company Filter */}
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 text-xs font-semibold text-gray-500">
+          <div className="flex items-center gap-2 text-xs font-semibold text-gray-500 dark:text-gray-400">
             <Filter size={15} />
             <span>Workspace:</span>
           </div>
           <select
             value={selectedCompany}
             onChange={(e) => setSelectedCompany(e.target.value)}
-            className="rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-sm outline-none focus:border-green-600"
+            className="rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-sm text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           >
             <option value="all">All Companies in DB</option>
             {companies.map((c) => (
@@ -177,13 +181,13 @@ export default function ContentPlannerPage() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setCurrentWeekIndex((prev) => prev - 1)}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
           >
             <ChevronLeft size={18} />
           </button>
 
-          <div className="rounded-xl bg-green-50 px-4 py-2 text-center">
-            <p className="text-xs font-bold text-green-800">
+          <div className="rounded-xl bg-green-50 px-4 py-2 text-center dark:bg-green-950/60">
+            <p className="text-xs font-bold text-green-800 dark:text-green-300">
               {currentWeekIndex === 0
                 ? "This Week"
                 : currentWeekIndex > 0
@@ -195,7 +199,7 @@ export default function ContentPlannerPage() {
 
           <button
             onClick={() => setCurrentWeekIndex((prev) => prev + 1)}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
           >
             <ChevronRight size={18} />
           </button>
@@ -204,45 +208,45 @@ export default function ContentPlannerPage() {
 
       {/* Quick Metrics */}
       <section className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium text-gray-500">Total in DB</p>
-          <p className="mt-1 text-2xl font-bold text-gray-900">{filteredPosts.length}</p>
-          <p className="mt-1 text-[11px] text-green-700 font-medium">PostgreSQL live posts</p>
+        <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+          <p className="text-xs font-medium text-gray-500 dark:text-gray-400">Total in DB</p>
+          <p className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">{filteredPosts.length}</p>
+          <p className="mt-1 text-[11px] text-green-700 dark:text-green-400 font-medium">PostgreSQL live posts</p>
         </div>
 
-        <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium text-gray-500">Scheduled Drops</p>
-          <p className="mt-1 text-2xl font-bold text-blue-600">
+        <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+          <p className="text-xs font-medium text-gray-500 dark:text-gray-400">Scheduled Drops</p>
+          <p className="mt-1 text-2xl font-bold text-blue-600 dark:text-blue-400">
             {filteredPosts.filter((p) => p.status === "SCHEDULED").length}
           </p>
-          <p className="mt-1 text-[11px] text-gray-500">Queued in database</p>
+          <p className="mt-1 text-[11px] text-gray-500 dark:text-gray-400">Queued in database</p>
         </div>
 
-        <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium text-gray-500">Published</p>
-          <p className="mt-1 text-2xl font-bold text-green-700">
+        <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+          <p className="text-xs font-medium text-gray-500 dark:text-gray-400">Published</p>
+          <p className="mt-1 text-2xl font-bold text-green-700 dark:text-green-400">
             {filteredPosts.filter((p) => p.status === "PUBLISHED").length}
           </p>
-          <p className="mt-1 text-[11px] text-gray-500">Completed broadcasts</p>
+          <p className="mt-1 text-[11px] text-gray-500 dark:text-gray-400">Completed broadcasts</p>
         </div>
 
-        <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium text-gray-500">Client Workspaces</p>
-          <p className="mt-1 text-2xl font-bold text-gray-900">{companies.length}</p>
-          <p className="mt-1 text-[11px] text-gray-500">Neon DB active</p>
+        <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+          <p className="text-xs font-medium text-gray-500 dark:text-gray-400">Client Workspaces</p>
+          <p className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">{companies.length}</p>
+          <p className="mt-1 text-[11px] text-gray-500 dark:text-gray-400">Neon DB active</p>
         </div>
       </section>
 
       {/* Weekly Planner Board */}
       {loading ? (
-        <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-gray-200 bg-white">
-          <Loader2 size={32} className="animate-spin text-green-700" />
-          <p className="mt-3 text-sm font-semibold text-gray-600">
+        <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+          <Loader2 size={32} className="animate-spin text-green-700 dark:text-green-400" />
+          <p className="mt-3 text-sm font-semibold text-gray-600 dark:text-gray-400">
             Fetching content calendar from Neon PostgreSQL...
           </p>
         </div>
       ) : (
-        <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm overflow-x-auto">
+        <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm overflow-x-auto dark:border-gray-800 dark:bg-gray-900">
           <div className="grid min-w-[900px] grid-cols-7 gap-3">
             {daysOfWeek.map((day, idx) => {
               const dayEvents = filteredPosts.filter((post, postIdx) => {
@@ -259,21 +263,21 @@ export default function ContentPlannerPage() {
                   key={day.key}
                   className={`flex flex-col rounded-xl border p-3 min-h-[380px] transition ${
                     isToday
-                      ? "border-green-500 bg-green-50/20 shadow-xs"
-                      : "border-gray-100 bg-gray-50/60"
+                      ? "border-green-500 bg-green-50/20 shadow-xs dark:bg-green-950/20"
+                      : "border-gray-100 bg-gray-50/60 dark:border-gray-800 dark:bg-gray-950/50"
                   }`}
                 >
                   {/* Day Header */}
-                  <div className="flex items-center justify-between border-b border-gray-200/60 pb-2.5">
+                  <div className="flex items-center justify-between border-b border-gray-200/60 pb-2.5 dark:border-gray-800">
                     <div>
                       <p
                         className={`text-xs font-bold uppercase tracking-wider ${
-                          isToday ? "text-green-800" : "text-gray-600"
+                          isToday ? "text-green-800 dark:text-green-400" : "text-gray-600 dark:text-gray-300"
                         }`}
                       >
                         {day.label}
                       </p>
-                      <p className="text-[11px] text-gray-400">{day.date}</p>
+                      <p className="text-[11px] text-gray-400 dark:text-gray-500">{day.date}</p>
                     </div>
                     {isToday && (
                       <span className="rounded-full bg-green-700 px-2 py-0.5 text-[9px] font-bold text-white">
@@ -287,30 +291,30 @@ export default function ContentPlannerPage() {
                     {dayEvents.map((post) => (
                       <div
                         key={post.id}
-                        className="group rounded-xl border border-gray-200 bg-white p-3 shadow-xs transition hover:border-green-300 hover:shadow-sm"
+                        className="group rounded-xl border border-gray-200 bg-white p-3 shadow-xs transition hover:border-green-300 hover:shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:hover:border-green-700"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="flex items-center gap-1 text-[11px] font-semibold text-gray-500">
+                          <span className="flex items-center gap-1 text-[11px] font-semibold text-gray-500 dark:text-gray-400">
                             {post.platforms[0] && getPlatformIcon(post.platforms[0])}
                             <span className="capitalize">{post.platforms[0] || "Social"}</span>
                           </span>
                           <span
                             className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                               post.status === "PUBLISHED"
-                                ? "bg-green-50 text-green-700"
-                                : "bg-blue-50 text-blue-700"
+                                ? "bg-green-50 text-green-700 dark:bg-green-950/60 dark:text-green-300"
+                                : "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300"
                             }`}
                           >
                             {post.status === "PUBLISHED" ? "Live" : "Queued"}
                           </span>
                         </div>
 
-                        <p className="mt-2 line-clamp-2 text-xs font-bold text-gray-900 leading-tight">
+                        <p className="mt-2 line-clamp-2 text-xs font-bold text-gray-900 leading-tight dark:text-gray-100">
                           {post.caption}
                         </p>
 
-                        <div className="mt-2.5 flex items-center justify-between border-t border-gray-100 pt-2 text-[10px] text-gray-400">
-                          <span className="font-semibold text-green-800">
+                        <div className="mt-2.5 flex items-center justify-between border-t border-gray-100 pt-2 text-[10px] text-gray-400 dark:border-gray-800 dark:text-gray-500">
+                          <span className="font-semibold text-green-800 dark:text-green-400">
                             {post.company?.name}
                           </span>
                           <span className="flex items-center gap-1 font-medium">
@@ -327,11 +331,11 @@ export default function ContentPlannerPage() {
                     ))}
 
                     {dayEvents.length === 0 && (
-                      <div className="flex h-32 flex-col items-center justify-center rounded-lg border border-dashed border-gray-200 text-center">
-                        <p className="text-[11px] text-gray-400">No drops scheduled</p>
+                      <div className="flex h-32 flex-col items-center justify-center rounded-lg border border-dashed border-gray-200 text-center dark:border-gray-800">
+                        <p className="text-[11px] text-gray-400 dark:text-gray-500">No drops scheduled</p>
                         <Link
                           href="/create"
-                          className="mt-1 text-[11px] font-semibold text-green-700 hover:underline"
+                          className="mt-1 text-[11px] font-semibold text-green-700 hover:underline dark:text-green-400"
                         >
                           + Add post
                         </Link>
@@ -342,7 +346,7 @@ export default function ContentPlannerPage() {
                   {/* Day Add button */}
                   <Link
                     href="/create"
-                    className="mt-3 flex items-center justify-center gap-1 rounded-lg border border-gray-200 bg-white py-1.5 text-xs font-medium text-gray-600 transition hover:bg-green-50 hover:text-green-800"
+                    className="mt-3 flex items-center justify-center gap-1 rounded-lg border border-gray-200 bg-white py-1.5 text-xs font-medium text-gray-600 transition hover:bg-green-50 hover:text-green-800 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-green-950/40 dark:hover:text-green-300"
                   >
                     <Plus size={13} />
                     <span>Add Post</span>

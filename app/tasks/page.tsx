@@ -158,10 +158,10 @@ export default function TasksPage() {
       {/* Header */}
       <section className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
             Marketing Tasks & Operations
           </h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
             Live task records synced in real-time with Neon PostgreSQL.
           </p>
         </div>
@@ -177,43 +177,43 @@ export default function TasksPage() {
 
       {/* Stats Counters */}
       <section className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-          <p className="text-xs font-medium text-gray-500">Pending Tasks</p>
-          <p className="mt-2 text-3xl font-bold text-gray-900">{pendingCount}</p>
-          <p className="mt-1 text-xs text-gray-500">Active in database</p>
+        <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+          <p className="text-xs font-medium text-gray-500 dark:text-gray-400">Pending Tasks</p>
+          <p className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">{pendingCount}</p>
+          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Active in database</p>
         </div>
 
-        <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-          <p className="text-xs font-medium text-gray-500">High Priority</p>
-          <p className="mt-2 text-3xl font-bold text-red-600">{highPriorityCount}</p>
-          <p className="mt-1 text-xs text-red-700 font-medium">Needs urgent attention</p>
+        <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+          <p className="text-xs font-medium text-gray-500 dark:text-gray-400">High Priority</p>
+          <p className="mt-2 text-3xl font-bold text-red-600 dark:text-red-400">{highPriorityCount}</p>
+          <p className="mt-1 text-xs text-red-700 dark:text-red-400 font-medium">Needs urgent attention</p>
         </div>
 
-        <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-          <p className="text-xs font-medium text-gray-500">Completed</p>
-          <p className="mt-2 text-3xl font-bold text-green-700">{completedCount}</p>
-          <p className="mt-1 text-xs text-green-700 font-medium">Synced with PostgreSQL</p>
+        <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+          <p className="text-xs font-medium text-gray-500 dark:text-gray-400">Completed</p>
+          <p className="mt-2 text-3xl font-bold text-green-700 dark:text-green-400">{completedCount}</p>
+          <p className="mt-1 text-xs text-green-700 dark:text-green-400 font-medium">Synced with PostgreSQL</p>
         </div>
 
-        <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-          <p className="text-xs font-medium text-gray-500">Completion Rate</p>
-          <p className="mt-2 text-3xl font-bold text-gray-900">
+        <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+          <p className="text-xs font-medium text-gray-500 dark:text-gray-400">Completion Rate</p>
+          <p className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">
             {tasks.length > 0 ? Math.round((completedCount / tasks.length) * 100) : 0}%
           </p>
-          <p className="mt-1 text-xs text-gray-500">Overall velocity</p>
+          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Overall velocity</p>
         </div>
       </section>
 
       {/* Filter and Search Bar */}
-      <section className="flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-1 items-center gap-2 rounded-xl bg-gray-50 px-3.5 py-2">
+      <section className="flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between dark:border-gray-800 dark:bg-gray-900">
+        <div className="flex flex-1 items-center gap-2 rounded-xl bg-gray-50 px-3.5 py-2 dark:bg-gray-800">
           <Search size={16} className="text-gray-400" />
           <input
             type="text"
             placeholder="Search task or company in DB..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-transparent text-xs outline-none"
+            className="w-full bg-transparent text-xs text-gray-900 outline-none dark:text-gray-100 dark:placeholder:text-gray-500"
           />
         </div>
 
@@ -221,7 +221,7 @@ export default function TasksPage() {
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-medium outline-none focus:border-green-600"
+            className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           >
             <option value="all">All Status</option>
             <option value="pending">Pending</option>
@@ -231,7 +231,7 @@ export default function TasksPage() {
           <select
             value={selectedPriority}
             onChange={(e) => setSelectedPriority(e.target.value)}
-            className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-medium outline-none focus:border-green-600"
+            className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           >
             <option value="all">All Priorities</option>
             <option value="HIGH">High</option>
@@ -242,7 +242,7 @@ export default function TasksPage() {
           <select
             value={selectedCompany}
             onChange={(e) => setSelectedCompany(e.target.value)}
-            className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-medium outline-none focus:border-green-600"
+            className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           >
             <option value="all">All Companies in DB</option>
             {companies.map((c) => (
@@ -256,18 +256,18 @@ export default function TasksPage() {
 
       {/* Task List Table */}
       {loading ? (
-        <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-gray-200 bg-white">
-          <Loader2 size={32} className="animate-spin text-green-700" />
-          <p className="mt-3 text-sm font-semibold text-gray-600">
+        <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+          <Loader2 size={32} className="animate-spin text-green-700 dark:text-green-400" />
+          <p className="mt-3 text-sm font-semibold text-gray-600 dark:text-gray-400">
             Loading tasks from Neon PostgreSQL...
           </p>
         </div>
       ) : (
-        <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+        <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[700px] text-left text-sm">
               <thead>
-                <tr className="border-b border-gray-100 text-xs font-semibold uppercase tracking-wider text-gray-400">
+                <tr className="border-b border-gray-100 text-xs font-semibold uppercase tracking-wider text-gray-400 dark:border-gray-800 dark:text-gray-500">
                   <th className="pb-3 pl-2 w-10">Done</th>
                   <th className="pb-3">Task Details</th>
                   <th className="pb-3">Company</th>
@@ -277,12 +277,12 @@ export default function TasksPage() {
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-gray-50">
+              <tbody className="divide-y divide-gray-50 dark:divide-gray-800">
                 {filteredTasks.map((task) => (
                   <tr
                     key={task.id}
                     className={`transition ${
-                      task.completed ? "bg-gray-50/40 opacity-75" : "hover:bg-gray-50/70"
+                      task.completed ? "bg-gray-50/40 opacity-75 dark:bg-gray-800/30" : "hover:bg-gray-50/70 dark:hover:bg-gray-800/50"
                     }`}
                   >
                     {/* Checkbox */}
@@ -292,7 +292,7 @@ export default function TasksPage() {
                         className={`flex h-6 w-6 items-center justify-center rounded-lg border transition ${
                           task.completed
                             ? "border-green-600 bg-green-600 text-white"
-                            : "border-gray-300 bg-white hover:border-green-600 text-transparent"
+                            : "border-gray-300 bg-white hover:border-green-600 text-transparent dark:border-gray-600 dark:bg-gray-800"
                         }`}
                       >
                         <CheckCircle2 size={16} />
@@ -303,7 +303,7 @@ export default function TasksPage() {
                     <td className="py-4 pr-4">
                       <p
                         className={`text-sm font-semibold transition ${
-                          task.completed ? "text-gray-400 line-through" : "text-gray-900"
+                          task.completed ? "text-gray-400 line-through dark:text-gray-500" : "text-gray-900 dark:text-gray-100"
                         }`}
                       >
                         {task.title}
@@ -312,7 +312,7 @@ export default function TasksPage() {
 
                     {/* Company */}
                     <td className="py-4 pr-3 whitespace-nowrap">
-                      <span className="rounded-lg bg-green-50 px-2.5 py-1 text-xs font-bold text-green-800">
+                      <span className="rounded-lg bg-green-50 px-2.5 py-1 text-xs font-bold text-green-800 dark:bg-green-950/60 dark:text-green-300">
                         {task.company?.name ?? `Company #${task.companyId}`}
                       </span>
                     </td>
@@ -322,10 +322,10 @@ export default function TasksPage() {
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                           task.priority === "HIGH"
-                            ? "bg-red-50 text-red-700"
+                            ? "bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300"
                             : task.priority === "MEDIUM"
-                              ? "bg-amber-50 text-amber-700"
-                              : "bg-gray-100 text-gray-600"
+                              ? "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
+                              : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"
                         }`}
                       >
                         {task.priority}
@@ -334,8 +334,8 @@ export default function TasksPage() {
 
                     {/* Due Date */}
                     <td className="py-4 pr-3 whitespace-nowrap">
-                      <span className="flex items-center gap-1.5 text-xs text-gray-600">
-                        <Clock3 size={13} className="text-gray-400" />
+                      <span className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-400">
+                        <Clock3 size={13} className="text-gray-400 dark:text-gray-500" />
                         {new Date(task.dueDate).toLocaleDateString()}
                       </span>
                     </td>
@@ -345,7 +345,7 @@ export default function TasksPage() {
                       <button
                         onClick={() => deleteTask(task.id)}
                         title="Delete Task"
-                        className="rounded-lg p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600 transition"
+                        className="rounded-lg p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600 transition dark:hover:bg-red-950/50 dark:hover:text-red-400"
                       >
                         <Trash2 size={16} />
                       </button>
@@ -355,7 +355,7 @@ export default function TasksPage() {
 
                 {filteredTasks.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="py-12 text-center text-sm text-gray-400">
+                    <td colSpan={6} className="py-12 text-center text-sm text-gray-400 dark:text-gray-500">
                       No tasks found in database matching your filter criteria.
                     </td>
                   </tr>
@@ -368,13 +368,13 @@ export default function TasksPage() {
 
       {/* Add Task Modal */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-              <h3 className="font-bold text-gray-900">Create New Task</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-150 dark:bg-gray-900 dark:border dark:border-gray-800">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-800">
+              <h3 className="font-bold text-gray-900 dark:text-white">Create New Task</h3>
               <button
                 onClick={() => setIsAddModalOpen(false)}
-                className="rounded-lg p-1 text-gray-400 hover:bg-gray-100"
+                className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800"
               >
                 <X size={18} />
               </button>
@@ -382,7 +382,7 @@ export default function TasksPage() {
 
             <form onSubmit={handleCreateTask} className="mt-4 space-y-4">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-gray-700">
+                <label className="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Task Title
                 </label>
                 <input
@@ -391,18 +391,18 @@ export default function TasksPage() {
                   placeholder="e.g. Prepare TikTok Reel audio snippet"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-green-600"
+                  className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-gray-700">
+                <label className="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Assign Company
                 </label>
                 <select
                   value={newCompanyId}
                   onChange={(e) => setNewCompanyId(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-green-600"
+                  className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                 >
                   {companies.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -413,13 +413,13 @@ export default function TasksPage() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-gray-700">
+                <label className="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Priority
                 </label>
                 <select
                   value={newPriority}
                   onChange={(e) => setNewPriority(e.target.value as any)}
-                  className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-green-600"
+                  className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                 >
                   <option value="HIGH">High</option>
                   <option value="MEDIUM">Medium</option>
@@ -428,7 +428,7 @@ export default function TasksPage() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-gray-700">
+                <label className="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Due Date
                 </label>
                 <input
@@ -436,7 +436,7 @@ export default function TasksPage() {
                   required
                   value={newDueDate}
                   onChange={(e) => setNewDueDate(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-green-600"
+                  className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                 />
               </div>
 
@@ -444,7 +444,7 @@ export default function TasksPage() {
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="rounded-xl border border-gray-200 px-4 py-2.5 text-xs font-semibold text-gray-600 hover:bg-gray-50"
+                  className="rounded-xl border border-gray-200 px-4 py-2.5 text-xs font-semibold text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                 >
                   Cancel
                 </button>

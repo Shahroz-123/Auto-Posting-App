@@ -5,7 +5,6 @@ import {
   Settings,
   Share2,
   Bell,
-  ShieldCheck,
   CheckCircle2,
   Sliders,
   Camera,
@@ -13,16 +12,19 @@ import {
   BriefcaseBusiness,
   Video,
   MessageCircle,
-  Key,
-  RefreshCw,
   Save,
-  AlertCircle,
   Building2,
+  Sun,
+  Moon,
+  Monitor,
+  Palette,
 } from "lucide-react";
 import BackButton from "@/components/BackButton";
 import ConnectSocialModal from "@/components/ConnectSocialModal";
+import { useTheme, ThemeMode } from "@/components/ThemeContext";
 
 export default function SettingsPage() {
+  const { theme, resolvedTheme, setTheme } = useTheme();
   const [activeTab, setActiveTab] = useState<"general" | "integrations" | "automation" | "notifications">("general");
   const [savedNotice, setSavedNotice] = useState(false);
 
@@ -153,6 +155,44 @@ export default function SettingsPage() {
     setTimeout(() => setSavedNotice(false), 3000);
   };
 
+  const themeOptions: {
+    key: ThemeMode;
+    label: string;
+    description: string;
+    icon: typeof Sun;
+    previewBg: string;
+    previewCard: string;
+    previewLine: string;
+  }[] = [
+    {
+      key: "light",
+      label: "Light Mode",
+      description: "Crisp bright interface ideal for daytime use",
+      icon: Sun,
+      previewBg: "bg-gray-100 border-gray-200",
+      previewCard: "bg-white border-gray-200",
+      previewLine: "bg-gray-300",
+    },
+    {
+      key: "dark",
+      label: "Dark Mode",
+      description: "Sleek dark workspace to reduce eye strain",
+      icon: Moon,
+      previewBg: "bg-gray-900 border-gray-700",
+      previewCard: "bg-gray-800 border-gray-700",
+      previewLine: "bg-gray-600",
+    },
+    {
+      key: "system",
+      label: "System Default",
+      description: "Automatically match your OS appearance",
+      icon: Monitor,
+      previewBg: "bg-gradient-to-r from-gray-100 via-gray-400 to-gray-900 border-gray-400",
+      previewCard: "bg-white/80 dark:bg-gray-800/80 border-gray-300 dark:border-gray-600",
+      previewLine: "bg-green-500",
+    },
+  ];
+
   return (
     <div className="space-y-8 p-8">
       {/* Back Button */}
@@ -161,11 +201,11 @@ export default function SettingsPage() {
       {/* Header */}
       <section className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
             Portal & Workspace Settings
           </h1>
-          <p className="mt-1 text-sm text-gray-500">
-            Manage connected social media platforms, API keys, publishing preferences, and notifications.
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            Manage appearance theme, connected social media platforms, API keys, publishing preferences, and notifications.
           </p>
         </div>
 
@@ -180,14 +220,14 @@ export default function SettingsPage() {
 
       {/* Saved Toast Alert */}
       {savedNotice && (
-        <div className="flex items-center gap-3 rounded-2xl border border-green-200 bg-green-50 p-4 text-sm font-medium text-green-800 animate-in fade-in">
-          <CheckCircle2 size={18} className="text-green-700" />
-          <span>Settings saved successfully across all 8 company workspaces!</span>
+        <div className="flex items-center gap-3 rounded-2xl border border-green-200 bg-green-50 p-4 text-sm font-medium text-green-800 animate-in fade-in dark:border-green-800/60 dark:bg-green-950/50 dark:text-green-300">
+          <CheckCircle2 size={18} className="text-green-700 dark:text-green-400" />
+          <span>Settings saved successfully across all company workspaces!</span>
         </div>
       )}
 
       {/* Settings Navigation Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-3 dark:border-gray-800">
         {[
           { key: "general", label: "General Settings", icon: Settings },
           { key: "integrations", label: "Social API Integrations", icon: Share2 },
@@ -203,7 +243,7 @@ export default function SettingsPage() {
               className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
                 isActive
                   ? "bg-green-700 text-white shadow-xs"
-                  : "bg-white text-gray-600 hover:bg-gray-100 hover:text-gray-900 border border-gray-200"
+                  : "bg-white text-gray-600 hover:bg-gray-100 hover:text-gray-900 border border-gray-200 dark:bg-gray-900 dark:text-gray-300 dark:border-gray-800 dark:hover:bg-gray-800 dark:hover:text-white"
               }`}
             >
               <Icon size={16} />
@@ -216,63 +256,156 @@ export default function SettingsPage() {
       {/* Tab 1: General Settings */}
       {activeTab === "general" && (
         <section className="space-y-6">
-          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm space-y-5">
-            <h2 className="text-base font-bold text-gray-900">
+          {/* Appearance & Theme Selector */}
+          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm space-y-5 dark:border-gray-800 dark:bg-gray-900">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-50 text-green-700 dark:bg-green-950/60 dark:text-green-400">
+                  <Palette size={20} />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-gray-900 dark:text-white">
+                    Appearance & Display Theme
+                  </h2>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                    Choose between Light Mode, Dark Mode, or follow your operating system preference.
+                  </p>
+                </div>
+              </div>
+
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                {resolvedTheme === "dark" ? (
+                  <Moon size={13} className="text-indigo-400" />
+                ) : (
+                  <Sun size={13} className="text-amber-500" />
+                )}
+                <span>Active: {resolvedTheme === "dark" ? "Dark" : "Light"}</span>
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              {themeOptions.map((option) => {
+                const Icon = option.icon;
+                const isSelected = theme === option.key;
+                return (
+                  <button
+                    key={option.key}
+                    type="button"
+                    onClick={() => setTheme(option.key)}
+                    className={`group flex flex-col rounded-2xl border-2 p-4 text-left transition ${
+                      isSelected
+                        ? "border-green-600 bg-green-50/50 shadow-xs dark:border-green-500 dark:bg-green-950/30"
+                        : "border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-950/50 dark:hover:border-gray-700 dark:hover:bg-gray-800/60"
+                    }`}
+                  >
+                    {/* Visual Mini UI Preview */}
+                    <div className={`mb-4 h-20 w-full rounded-xl border p-2.5 flex gap-2 ${option.previewBg}`}>
+                      <div className={`w-8 rounded-lg border ${option.previewCard} p-1.5 flex flex-col gap-1`}>
+                        <div className="h-2 w-2 rounded-full bg-green-600" />
+                        <div className={`h-1 w-full rounded ${option.previewLine}`} />
+                        <div className={`h-1 w-4/5 rounded ${option.previewLine}`} />
+                      </div>
+                      <div className={`flex-1 rounded-lg border ${option.previewCard} p-2 flex flex-col justify-between`}>
+                        <div className="flex items-center justify-between">
+                          <div className={`h-1.5 w-12 rounded ${option.previewLine}`} />
+                          <div className="h-2 w-2 rounded-full bg-green-600" />
+                        </div>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          <div className={`h-4 rounded ${option.previewLine} opacity-60`} />
+                          <div className={`h-4 rounded ${option.previewLine} opacity-60`} />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Icon
+                          size={17}
+                          className={
+                            isSelected
+                              ? "text-green-700 dark:text-green-400"
+                              : "text-gray-500 dark:text-gray-400"
+                          }
+                        />
+                        <span className="text-sm font-bold text-gray-900 dark:text-white">
+                          {option.label}
+                        </span>
+                      </div>
+                      {isSelected && (
+                        <CheckCircle2
+                          size={18}
+                          className="text-green-700 dark:text-green-400"
+                        />
+                      )}
+                    </div>
+                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                      {option.description}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Agency & Portal Information */}
+          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm space-y-5 dark:border-gray-800 dark:bg-gray-900">
+            <h2 className="text-base font-bold text-gray-900 dark:text-white">
               Agency & Portal Information
             </h2>
 
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-gray-700">
+                <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Portal Display Name
                 </label>
                 <input
                   type="text"
                   value={portalName}
                   onChange={(e) => setPortalName(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-green-600"
+                  className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-gray-700">
+                <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Admin System Email
                 </label>
                 <input
                   type="email"
-                  value={supportEmail}
+                  defaultValue={supportEmail}
                   onChange={(e) => setSupportEmail(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-green-600"
+                  suppressHydrationWarning
+                  className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-gray-700">
+                <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Default Timezone
                 </label>
                 <select
                   value={timezone}
                   onChange={(e) => setTimezone(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-green-600"
+                  className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                 >
                   <option value="Asia/Karachi (GMT+05:00)">Asia/Karachi (GMT+05:00)</option>
                   <option value="Asia/Dubai (GMT+04:00)">Asia/Dubai (GMT+04:00)</option>
                   <option value="Europe/London (GMT+00:00)">Europe/London (GMT+00:00)</option>
                   <option value="America/New_York (GMT-05:00)">America/New_York (GMT-05:00)</option>
                 </select>
-                <p className="mt-1 text-[11px] text-gray-400">
+                <p className="mt-1 text-[11px] text-gray-400 dark:text-gray-500">
                   All scheduled drops and calendar times adhere to this timezone.
                 </p>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-gray-700">
+                <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Currency for Ad Budgets
                 </label>
                 <select
                   value={defaultCurrency}
                   onChange={(e) => setDefaultCurrency(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-green-600"
+                  className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                 >
                   <option value="USD ($)">USD ($)</option>
                   <option value="EUR (€)">EUR (€)</option>
@@ -289,14 +422,14 @@ export default function SettingsPage() {
       {activeTab === "integrations" && (
         <section className="space-y-6">
           {/* Company-Specific Social Accounts Connection */}
-          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm space-y-5">
+          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm space-y-5 dark:border-gray-800 dark:bg-gray-900">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="text-base font-bold text-gray-900">
+                <h2 className="text-base font-bold text-gray-900 dark:text-white">
                   Client Organization Social Accounts
                 </h2>
-                <p className="mt-1 text-xs text-gray-500">
-                  Connect verified Facebook Pages, Instagram, LinkedIn, and TikTok channels per company for auto-posting.
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  Connect verified Facebook Pages, Instagram, WhatsApp, LinkedIn, and TikTok channels per company for auto-posting.
                 </p>
               </div>
 
@@ -312,15 +445,15 @@ export default function SettingsPage() {
             </div>
 
             {/* Select Organization */}
-            <div className="rounded-xl bg-gray-50 p-4 border border-gray-100 flex flex-wrap items-center justify-between gap-3">
+            <div className="rounded-xl bg-gray-50 p-4 border border-gray-100 flex flex-wrap items-center justify-between gap-3 dark:bg-gray-800/60 dark:border-gray-700">
               <div className="flex items-center gap-2">
-                <Building2 size={18} className="text-green-700" />
-                <span className="text-xs font-semibold text-gray-700">Select Client Organization:</span>
+                <Building2 size={18} className="text-green-700 dark:text-green-400" />
+                <span className="text-xs font-semibold text-gray-700 dark:text-gray-300">Select Client Organization:</span>
               </div>
               <select
                 value={selectedCompanyId}
                 onChange={(e) => setSelectedCompanyId(e.target.value)}
-                className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 outline-none focus:border-green-600 md:w-64"
+                className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 outline-none focus:border-green-600 md:w-64 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
               >
                 {companiesList.map((c) => (
                   <option key={c.id} value={c.id.toString()}>
@@ -333,11 +466,11 @@ export default function SettingsPage() {
             {/* Platform Grid for this Company */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
               {[
-                { key: "INSTAGRAM", label: "Instagram Business", icon: Camera, color: "text-pink-600", bg: "bg-pink-50" },
-                { key: "WHATSAPP", label: "WhatsApp Business", icon: MessageCircle, color: "text-green-600", bg: "bg-green-50" },
-                { key: "FACEBOOK", label: "Facebook Page", icon: Globe, color: "text-blue-600", bg: "bg-blue-50" },
-                { key: "LINKEDIN", label: "LinkedIn Company", icon: BriefcaseBusiness, color: "text-blue-700", bg: "bg-blue-50" },
-                { key: "TIKTOK", label: "TikTok for Business", icon: Video, color: "text-gray-900", bg: "bg-gray-100" },
+                { key: "INSTAGRAM", label: "Instagram Business", icon: Camera, color: "text-pink-600 dark:text-pink-400", bg: "bg-pink-50 dark:bg-pink-950/50" },
+                { key: "WHATSAPP", label: "WhatsApp Business", icon: MessageCircle, color: "text-green-600 dark:text-green-400", bg: "bg-green-50 dark:bg-green-950/50" },
+                { key: "FACEBOOK", label: "Facebook Page", icon: Globe, color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-50 dark:bg-blue-950/50" },
+                { key: "LINKEDIN", label: "LinkedIn Company", icon: BriefcaseBusiness, color: "text-blue-700 dark:text-blue-400", bg: "bg-blue-50 dark:bg-blue-950/50" },
+                { key: "TIKTOK", label: "TikTok for Business", icon: Video, color: "text-gray-900 dark:text-gray-200", bg: "bg-gray-100 dark:bg-gray-800" },
               ].map((plat) => {
                 const Icon = plat.icon;
                 const connectedAccount = companySocials.find(
@@ -346,7 +479,7 @@ export default function SettingsPage() {
                 return (
                   <div
                     key={plat.key}
-                    className="rounded-xl border border-gray-200 p-4 flex flex-col justify-between space-y-3"
+                    className="rounded-xl border border-gray-200 p-4 flex flex-col justify-between space-y-3 dark:border-gray-800 dark:bg-gray-950/40"
                   >
                     <div className="flex items-center justify-between">
                       <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${plat.bg}`}>
@@ -355,8 +488,8 @@ export default function SettingsPage() {
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                           connectedAccount
-                            ? "bg-green-100 text-green-800"
-                            : "bg-gray-100 text-gray-500"
+                            ? "bg-green-100 text-green-800 dark:bg-green-950/70 dark:text-green-300"
+                            : "bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400"
                         }`}
                       >
                         {connectedAccount ? "Connected" : "Disconnected"}
@@ -364,8 +497,8 @@ export default function SettingsPage() {
                     </div>
 
                     <div>
-                      <p className="text-xs font-bold text-gray-900">{plat.label}</p>
-                      <p className="text-[11px] text-gray-500 truncate mt-0.5">
+                      <p className="text-xs font-bold text-gray-900 dark:text-white">{plat.label}</p>
+                      <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate mt-0.5">
                         {connectedAccount ? connectedAccount.accountName : "No account linked"}
                       </p>
                     </div>
@@ -373,7 +506,7 @@ export default function SettingsPage() {
                     <button
                       type="button"
                       onClick={() => setIsSocialModalOpen(true)}
-                      className="w-full rounded-lg border border-gray-200 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition"
+                      className="w-full rounded-lg border border-gray-200 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                     >
                       {connectedAccount ? "Configure" : "Connect"}
                     </button>
@@ -384,11 +517,11 @@ export default function SettingsPage() {
           </div>
 
           {/* Global Developer APIs */}
-          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="text-base font-bold text-gray-900">
+          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+            <h2 className="text-base font-bold text-gray-900 dark:text-white">
               Agency Platform Developer Apps
             </h2>
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
               Underlying developer API gateways enabling auto-posting protocols.
             </p>
 
@@ -398,22 +531,22 @@ export default function SettingsPage() {
                 return (
                   <div
                     key={item.id}
-                    className="flex flex-col justify-between gap-4 rounded-2xl border border-gray-200 p-5 sm:flex-row sm:items-center"
+                    className="flex flex-col justify-between gap-4 rounded-2xl border border-gray-200 p-5 sm:flex-row sm:items-center dark:border-gray-800 dark:bg-gray-950/30"
                   >
                     <div className="flex items-start gap-4">
-                      <div className="rounded-xl bg-green-50 p-3 text-green-700">
+                      <div className="rounded-xl bg-green-50 p-3 text-green-700 dark:bg-green-950/60 dark:text-green-400">
                         <Icon size={22} />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="font-bold text-gray-900">{item.name}</h3>
-                          <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold text-gray-600">
+                          <h3 className="font-bold text-gray-900 dark:text-white">{item.name}</h3>
+                          <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold text-gray-600 dark:bg-gray-800 dark:text-gray-300">
                             {item.badge}
                           </span>
                         </div>
-                        <p className="mt-1 text-xs text-gray-500">{item.description}</p>
-                        <p className="mt-2 text-xs font-medium text-gray-700">
-                          Account: <span className="text-gray-500">{item.account}</span>
+                        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{item.description}</p>
+                        <p className="mt-2 text-xs font-medium text-gray-700 dark:text-gray-300">
+                          Account: <span className="text-gray-500 dark:text-gray-400">{item.account}</span>
                         </p>
                       </div>
                     </div>
@@ -422,8 +555,8 @@ export default function SettingsPage() {
                       <span
                         className={`rounded-full px-3 py-1 text-xs font-semibold ${
                           item.connected
-                            ? "bg-green-50 text-green-700"
-                            : "bg-gray-100 text-gray-500"
+                            ? "bg-green-50 text-green-700 dark:bg-green-950/60 dark:text-green-300"
+                            : "bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400"
                         }`}
                       >
                         {item.status}
@@ -433,7 +566,7 @@ export default function SettingsPage() {
                         onClick={() => toggleIntegration(item.id)}
                         className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
                           item.connected
-                            ? "border border-gray-200 text-gray-700 hover:bg-gray-50"
+                            ? "border border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                             : "bg-green-700 text-white hover:bg-green-800"
                         }`}
                       >
@@ -451,16 +584,16 @@ export default function SettingsPage() {
       {/* Tab 3: Automation Rules */}
       {activeTab === "automation" && (
         <section className="space-y-6">
-          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm space-y-5">
-            <h2 className="text-base font-bold text-gray-900">
+          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm space-y-5 dark:border-gray-800 dark:bg-gray-900">
+            <h2 className="text-base font-bold text-gray-900 dark:text-white">
               Automated Publishing & Content Engine
             </h2>
 
             <div className="space-y-4">
-              <div className="flex items-center justify-between rounded-xl bg-gray-50 p-4">
+              <div className="flex items-center justify-between rounded-xl bg-gray-50 p-4 dark:bg-gray-800/60">
                 <div>
-                  <p className="text-sm font-bold text-gray-900">Auto-Retry Failed Social Drops</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-sm font-bold text-gray-900 dark:text-white">Auto-Retry Failed Social Drops</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
                     Automatically retry publishing up to 3 times with exponential backoff if platform API fails.
                   </p>
                 </div>
@@ -472,10 +605,10 @@ export default function SettingsPage() {
                 />
               </div>
 
-              <div className="flex items-center justify-between rounded-xl bg-gray-50 p-4">
+              <div className="flex items-center justify-between rounded-xl bg-gray-50 p-4 dark:bg-gray-800/60">
                 <div>
-                  <p className="text-sm font-bold text-gray-900">AI Optimal Engagement Timing</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-sm font-bold text-gray-900 dark:text-white">AI Optimal Engagement Timing</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
                     Suggest optimal publishing hours during post scheduling based on historical audience metrics.
                   </p>
                 </div>
@@ -488,16 +621,16 @@ export default function SettingsPage() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-gray-700">
+                <label className="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">
                   Global Default Brand Hashtags
                 </label>
                 <input
                   type="text"
                   value={defaultHashtags}
                   onChange={(e) => setDefaultHashtags(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-green-600"
+                  className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                 />
-                <p className="mt-1 text-[11px] text-gray-400">
+                <p className="mt-1 text-[11px] text-gray-400 dark:text-gray-500">
                   Pre-populates new posts in Create & Publish screen.
                 </p>
               </div>
@@ -509,16 +642,16 @@ export default function SettingsPage() {
       {/* Tab 4: Notifications */}
       {activeTab === "notifications" && (
         <section className="space-y-6">
-          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm space-y-5">
-            <h2 className="text-base font-bold text-gray-900">
+          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm space-y-5 dark:border-gray-800 dark:bg-gray-900">
+            <h2 className="text-base font-bold text-gray-900 dark:text-white">
               Email & System Alerts
             </h2>
 
             <div className="space-y-4">
-              <div className="flex items-center justify-between rounded-xl bg-gray-50 p-4">
+              <div className="flex items-center justify-between rounded-xl bg-gray-50 p-4 dark:bg-gray-800/60">
                 <div>
-                  <p className="text-sm font-bold text-gray-900">Immediate Post Failure Alerts</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-sm font-bold text-gray-900 dark:text-white">Immediate Post Failure Alerts</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
                     Receive urgent email notifications if a scheduled drop fails or account token expires.
                   </p>
                 </div>
@@ -530,10 +663,10 @@ export default function SettingsPage() {
                 />
               </div>
 
-              <div className="flex items-center justify-between rounded-xl bg-gray-50 p-4">
+              <div className="flex items-center justify-between rounded-xl bg-gray-50 p-4 dark:bg-gray-800/60">
                 <div>
-                  <p className="text-sm font-bold text-gray-900">Weekly Executive Digest</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-sm font-bold text-gray-900 dark:text-white">Weekly Executive Digest</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
                     Receive weekly Monday summary of total reach, published posts, and task velocity.
                   </p>
                 </div>
@@ -545,10 +678,10 @@ export default function SettingsPage() {
                 />
               </div>
 
-              <div className="flex items-center justify-between rounded-xl bg-gray-50 p-4">
+              <div className="flex items-center justify-between rounded-xl bg-gray-50 p-4 dark:bg-gray-800/60">
                 <div>
-                  <p className="text-sm font-bold text-gray-900">Team Task Assignments</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-sm font-bold text-gray-900 dark:text-white">Team Task Assignments</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
                     Send notification email when a team member assigns a marketing task.
                   </p>
                 </div>
@@ -581,4 +714,3 @@ export default function SettingsPage() {
     </div>
   );
 }
-
