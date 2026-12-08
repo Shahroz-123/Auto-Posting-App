@@ -4,7 +4,7 @@
  * platform REST API and only reports success when the platform confirms creation.
  */
 
-import { OAuthPlatformKey, PublishPayload, PublishResult } from "./types";
+import { PublishPayload, PublishPlatformKey, PublishResult } from "./types";
 
 function buildFullText(caption: string, hashtags?: string | null): string {
   const parts = [caption.trim()];
@@ -19,7 +19,7 @@ function isPublicHttpUrl(url?: string | null): url is string {
 }
 
 export async function publishToPlatform(
-  platform: OAuthPlatformKey,
+  platform: PublishPlatformKey,
   accessToken: string,
   payload: PublishPayload
 ): Promise<PublishResult> {
@@ -307,6 +307,76 @@ export async function publishToPlatform(
           success: true,
           externalId: String(putJson.id),
           externalUrl: `https://www.youtube.com/watch?v=${putJson.id}`,
+        };
+      }
+
+      case "whatsapp": {
+        const phoneNumberId =
+          payload.platformAccountId || process.env.WHATSAPP_PHONE_NUMBER_ID;
+        const recipient = process.env.WHATSAPP_DEFAULT_RECIPIENT;
+
+        if (!phoneNumberId) {
+          return {
+            success: false,
+            errorMessage:
+              "Missing WhatsApp Phone Number ID. Set WHATSAPP_PHONE_NUMBER_ID or store it on the connected WhatsApp account.",
+          };
+        }
+        if (!recipient) {
+          return {
+            success: false,
+            errorMessage:
+              "Missing WHATSAPP_DEFAULT_RECIPIENT (E.164 phone number, e.g. 923001234567) in environment variables.",
+          };
+        }
+
+        const isMedia = isPublicHttpUrl(payload.mediaUrl);
+        const isVideo = Boolean(payload.mediaUrl && /\.(mp4|mov)$/i.test(payload.mediaUrl));
+
+        const messageBody = isMedia
+          ? isVideo
+            ? {
+                messaging_product: "whatsapp",
+                to: recipient,
+                type: "video",
+                video: { link: payload.mediaUrl, caption: fullText },
+              }
+            : {
+                messaging_product: "whatsapp",
+                to: recipient,
+                type: "image",
+                image: { link: payload.mediaUrl, caption: fullText },
+              }
+          : {
+              messaging_product: "whatsapp",
+              to: recipient,
+              type: "text",
+              text: { preview_url: true, body: fullText },
+            };
+
+        const res = await fetch(
+          `https://graph.facebook.com/v21.0/${phoneNumberId}/messages`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(messageBody),
+          }
+        );
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || json.error || !json.messages?.[0]?.id) {
+          return {
+            success: false,
+            errorMessage:
+              json.error?.message || `WhatsApp Cloud API error (${res.status})`,
+          };
+        }
+        return {
+          success: true,
+          externalId: String(json.messages[0].id),
+          externalUrl: "https://business.whatsapp.com/",
         };
       }
     }

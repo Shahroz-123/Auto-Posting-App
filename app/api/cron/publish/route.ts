@@ -4,11 +4,24 @@ import { prisma } from "@/lib/prisma";
 import { getValidAccountToken } from "@/lib/oauth/account-token";
 import { publishToPlatform } from "@/lib/oauth/publish";
 
-export async function GET() {
+function isAuthorizedCron(req: Request): boolean {
+  const secret = process.env.CRON_SECRET?.trim();
+  if (!secret) return true;
+  const auth = req.headers.get("authorization");
+  return auth === `Bearer ${secret}`;
+}
+
+export async function GET(req: Request) {
+  if (!isAuthorizedCron(req)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   return handleCronPublish();
 }
 
-export async function POST() {
+export async function POST(req: Request) {
+  if (!isAuthorizedCron(req)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   return handleCronPublish();
 }
 

@@ -2,18 +2,24 @@ import { SocialPlatform } from "@prisma/client";
 import { decryptToken, encryptToken } from "@/lib/crypto";
 import { prisma } from "@/lib/prisma";
 import { OAUTH_PROVIDERS, refreshPlatformToken } from "./providers";
-import { OAuthPlatformKey } from "./types";
+import { OAuthPlatformKey, PublishPlatformKey } from "./types";
 
-const PLATFORM_ENUM_TO_KEY: Partial<Record<SocialPlatform, OAuthPlatformKey>> = {
+const PLATFORM_ENUM_TO_KEY: Partial<Record<SocialPlatform, PublishPlatformKey>> = {
   FACEBOOK: "facebook",
   INSTAGRAM: "instagram",
   LINKEDIN: "linkedin",
   YOUTUBE: "youtube",
   TIKTOK: "tiktok",
   X: "x",
+  WHATSAPP: "whatsapp",
 };
 
 export function toOAuthPlatformKey(platform: SocialPlatform): OAuthPlatformKey | null {
+  const key = PLATFORM_ENUM_TO_KEY[platform];
+  return key && key !== "whatsapp" ? key : null;
+}
+
+export function toPublishPlatformKey(platform: SocialPlatform): PublishPlatformKey | null {
   return PLATFORM_ENUM_TO_KEY[platform] ?? null;
 }
 
@@ -21,7 +27,7 @@ export type ValidTokenResult =
   | {
       ok: true;
       accessToken: string;
-      platformKey: OAuthPlatformKey;
+      platformKey: PublishPlatformKey;
       platformAccountId: string | null;
       accountName: string;
     }
@@ -60,19 +66,42 @@ export async function getValidAccountToken(
   }
 
   if (!account.credential?.accessToken) {
+    if (account.platform === "WHATSAPP" && process.env.WHATSAPP_ACCESS_TOKEN) {
+      return {
+        ok: true,
+        accessToken: process.env.WHATSAPP_ACCESS_TOKEN,
+        platformKey: "whatsapp",
+        platformAccountId:
+          account.platformAccountId || process.env.WHATSAPP_PHONE_NUMBER_ID || null,
+        accountName: account.accountName,
+      };
+    }
     return {
       ok: false,
       error: `No OAuth credentials stored for ${account.platform} (${account.accountName}). Please reconnect.`,
     };
   }
 
-  const platformKey = toOAuthPlatformKey(account.platform);
-  if (!platformKey) {
+  const publishKey = toPublishPlatformKey(account.platform);
+  if (!publishKey) {
     return {
       ok: false,
-      error: `Platform ${account.platform} does not support OAuth 2.0 publishing.`,
+      error: `Platform ${account.platform} does not support automated publishing.`,
     };
   }
+
+  if (publishKey === "whatsapp") {
+    return {
+      ok: true,
+      accessToken: decryptToken(account.credential.accessToken),
+      platformKey: "whatsapp",
+      platformAccountId:
+        account.platformAccountId || process.env.WHATSAPP_PHONE_NUMBER_ID || null,
+      accountName: account.accountName,
+    };
+  }
+
+  const platformKey = publishKey;
 
   const meta = OAUTH_PROVIDERS[platformKey];
   const expiresAt = account.credential.tokenExpiresAt;

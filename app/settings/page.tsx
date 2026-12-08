@@ -33,6 +33,9 @@ export default function SettingsPage() {
   const [supportEmail, setSupportEmail] = useState("admin@markethub.internal");
   const [timezone, setTimezone] = useState("Asia/Karachi (GMT+05:00)");
   const [defaultCurrency, setDefaultCurrency] = useState("USD ($)");
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [oauthGateways, setOauthGateways] = useState<Record<string, boolean>>({});
 
   // Company Social Accounts State
   const [companiesList, setCompaniesList] = useState<any[]>([]);
@@ -65,6 +68,29 @@ export default function SettingsPage() {
   useEffect(() => {
     if (selectedCompanyId) {
       loadCompanySocials(selectedCompanyId);
+      fetch(`/api/settings?companyId=${selectedCompanyId}`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data?.setting) {
+            if (data.setting.timezone) setTimezone(data.setting.timezone);
+            if (typeof data.setting.autoRetryFailed === "boolean") {
+              setAutoRetry(data.setting.autoRetryFailed);
+            }
+            if (typeof data.setting.smartTiming === "boolean") {
+              setSmartTiming(data.setting.smartTiming);
+            }
+            if (typeof data.setting.defaultHashtags === "string") {
+              setDefaultHashtags(data.setting.defaultHashtags);
+            }
+            if (typeof data.setting.emailAlerts === "boolean") {
+              setEmailAlerts(data.setting.emailAlerts);
+            }
+          }
+          if (data?.oauthGateways) {
+            setOauthGateways(data.oauthGateways);
+          }
+        })
+        .catch((err) => console.error(err));
     }
   }, [selectedCompanyId]);
 
@@ -72,15 +98,14 @@ export default function SettingsPage() {
     (c) => c.id.toString() === selectedCompanyId
   );
 
-  // Integrations State
-  const [integrations, setIntegrations] = useState([
+  // Integrations Metadata (status is derived dynamically from oauthGateways)
+  const integrations = [
     {
       id: "meta",
       name: "Meta Business Suite",
       description: "Direct posting to Facebook Pages & Instagram Business accounts",
-      connected: true,
-      account: "MarketHub Meta App #84920",
-      status: "Operational",
+      configured: Boolean(oauthGateways.facebook || oauthGateways.instagram),
+      envHint: "FACEBOOK_APP_ID / FACEBOOK_APP_SECRET",
       icon: Camera,
       badge: "Facebook & Instagram",
     },
@@ -88,19 +113,17 @@ export default function SettingsPage() {
       id: "linkedin",
       name: "LinkedIn Marketing Developer API",
       description: "Company page updates, document carousels, and article sharing",
-      connected: true,
-      account: "MarketHub LinkedIn v2",
-      status: "Operational",
+      configured: Boolean(oauthGateways.linkedin),
+      envHint: "LINKEDIN_CLIENT_ID / LINKEDIN_CLIENT_SECRET",
       icon: BriefcaseBusiness,
       badge: "LinkedIn Pages",
     },
     {
       id: "whatsapp",
       name: "WhatsApp Business Cloud API",
-      description: "Direct broadcasts, product catalogs, and channel announcements",
-      connected: true,
-      account: "WhatsApp Business Cloud #77192",
-      status: "Operational",
+      description: "Direct broadcasts, media messages, and channel announcements",
+      configured: Boolean(oauthGateways.whatsapp),
+      envHint: "WHATSAPP_ACCESS_TOKEN / WHATSAPP_PHONE_NUMBER_ID",
       icon: MessageCircle,
       badge: "WhatsApp Cloud",
     },
@@ -108,23 +131,21 @@ export default function SettingsPage() {
       id: "tiktok",
       name: "TikTok for Business API",
       description: "Direct video publishing to company TikTok accounts and analytics",
-      connected: false,
-      account: "Not connected",
-      status: "Setup Required",
+      configured: Boolean(oauthGateways.tiktok),
+      envHint: "TIKTOK_CLIENT_KEY / TIKTOK_CLIENT_SECRET",
       icon: Video,
       badge: "TikTok Video",
     },
     {
-      id: "canva",
-      name: "Canva Connect Partner API",
-      description: "Export designs and creatives straight into MarketHub Media Library",
-      connected: true,
-      account: "Enterprise Pro Team",
-      status: "Operational",
+      id: "youtube",
+      name: "YouTube Data API v3",
+      description: "Direct video uploads and channel publishing via Google OAuth 2.0",
+      configured: Boolean(oauthGateways.youtube),
+      envHint: "GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET",
       icon: Globe,
-      badge: "Design Suite",
+      badge: "YouTube Studio",
     },
-  ]);
+  ];
 
   // Automation State
   const [autoRetry, setAutoRetry] = useState(true);
@@ -136,23 +157,40 @@ export default function SettingsPage() {
   const [weeklyReport, setWeeklyReport] = useState(true);
   const [failedPostAlert, setFailedPostAlert] = useState(true);
 
-  const toggleIntegration = (id: string) => {
-    setIntegrations((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              connected: !item.connected,
-              status: !item.connected ? "Operational" : "Disconnected",
-            }
-          : item
-      )
-    );
-  };
+  const handleSave = async () => {
+    setSaveError(null);
+    if (!selectedCompanyId) {
+      setSavedNotice(true);
+      setTimeout(() => setSavedNotice(false), 3000);
+      return;
+    }
 
-  const handleSave = () => {
-    setSavedNotice(true);
-    setTimeout(() => setSavedNotice(false), 3000);
+    try {
+      setSaving(true);
+      const res = await fetch("/api/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          companyId: Number(selectedCompanyId),
+          timezone,
+          autoRetryFailed: autoRetry,
+          smartTiming,
+          defaultHashtags,
+          emailAlerts,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setSaveError(json.error || "Failed to save settings.");
+        return;
+      }
+      setSavedNotice(true);
+      setTimeout(() => setSavedNotice(false), 3000);
+    } catch (err: any) {
+      setSaveError(err?.message || "Network error while saving settings.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const themeOptions: {
@@ -211,12 +249,20 @@ export default function SettingsPage() {
 
         <button
           onClick={handleSave}
-          className="flex items-center gap-2 rounded-xl bg-green-700 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-green-800"
+          disabled={saving}
+          className="flex items-center gap-2 rounded-xl bg-green-700 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-green-800 disabled:opacity-60"
         >
           <Save size={18} />
-          <span>Save Changes</span>
+          <span>{saving ? "Saving..." : "Save Changes"}</span>
         </button>
       </section>
+
+      {/* Error Toast Alert */}
+      {saveError && (
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-800 dark:border-red-800/60 dark:bg-red-950/50 dark:text-red-300">
+          {saveError}
+        </div>
+      )}
 
       {/* Saved Toast Alert */}
       {savedNotice && (
@@ -546,7 +592,7 @@ export default function SettingsPage() {
                         </div>
                         <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{item.description}</p>
                         <p className="mt-2 text-xs font-medium text-gray-700 dark:text-gray-300">
-                          Account: <span className="text-gray-500 dark:text-gray-400">{item.account}</span>
+                          Env Keys: <code className="text-gray-500 dark:text-gray-400">{item.envHint}</code>
                         </p>
                       </div>
                     </div>
@@ -554,23 +600,20 @@ export default function SettingsPage() {
                     <div className="flex items-center gap-3">
                       <span
                         className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                          item.connected
+                          item.configured
                             ? "bg-green-50 text-green-700 dark:bg-green-950/60 dark:text-green-300"
-                            : "bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400"
+                            : "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
                         }`}
                       >
-                        {item.status}
+                        {item.configured ? "Configured" : "Env Keys Missing"}
                       </span>
 
                       <button
-                        onClick={() => toggleIntegration(item.id)}
-                        className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
-                          item.connected
-                            ? "border border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
-                            : "bg-green-700 text-white hover:bg-green-800"
-                        }`}
+                        type="button"
+                        onClick={() => setIsSocialModalOpen(true)}
+                        className="rounded-xl border border-gray-200 px-4 py-2 text-xs font-bold text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
                       >
-                        {item.connected ? "Disconnect" : "Connect"}
+                        Manage Accounts
                       </button>
                     </div>
                   </div>

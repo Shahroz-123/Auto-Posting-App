@@ -546,4 +546,3 @@ export async function revokePlatformToken(
     return false;
   }
 }
-

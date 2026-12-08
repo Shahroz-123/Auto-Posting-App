@@ -6,6 +6,8 @@ export type OAuthPlatformKey =
   | "tiktok"
   | "x";
 
+export type PublishPlatformKey = OAuthPlatformKey | "whatsapp";
+
 export interface OAuthTokenResult {
   accessToken: string;
   refreshToken?: string | null;
