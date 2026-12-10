@@ -6,11 +6,10 @@ import { createSessionCookie } from "@/lib/auth";
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { name, email, password, role } = body as {
+    const { name, email, password } = body as {
       name: string;
       email: string;
       password: string;
-      role?: string;
     };
 
     // ── Basic validation ──────────────────────────────────────────────────────
@@ -30,18 +29,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "An account with this email already exists." }, { status: 409 });
     }
 
-    // ── Hash password & create user ───────────────────────────────────────────
+    // ── Hash password & create user (always USER on public signup) ───────────
     const passwordHash = await bcrypt.hash(password, 12);
-
-    const allowedRoles = ["ADMIN", "USER"];
-    const safeRole = allowedRoles.includes(role ?? "") ? role! : "USER";
 
     const user = await prisma.user.create({
       data: {
         name: name.trim(),
         email: email.toLowerCase().trim(),
         passwordHash,
-        role: safeRole as any,
+        role: "USER",
       },
     });
 

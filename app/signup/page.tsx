@@ -3,7 +3,7 @@
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Eye, EyeOff, Mail, Lock, User, Shield, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, User, AlertCircle, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/components/AuthContext";
 
 type FieldError = {
@@ -12,11 +12,6 @@ type FieldError = {
   password?: string;
   confirmPassword?: string;
 };
-
-const ROLES = [
-  { value: "USER", label: "User", description: "Access your company workspace and posts" },
-  { value: "ADMIN", label: "Admin", description: "Full access to all features & settings" },
-];
 
 function validate(
   name: string,
@@ -91,7 +86,6 @@ export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [role, setRole] = useState("USER");
   const [showPw, setShowPw] = useState(false);
   const [showConfirmPw, setShowConfirmPw] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldError>({});
@@ -112,7 +106,7 @@ export default function SignupPage() {
       const res = await fetch("/api/auth/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password, role }),
+        body: JSON.stringify({ name, email, password }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -283,40 +277,6 @@ export default function SignupPage() {
               {fieldErrors.confirmPassword && (
                 <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{fieldErrors.confirmPassword}</p>
               )}
-            </div>
-
-            {/* Role Selector */}
-            <div>
-              <label className="mb-2 flex items-center gap-2 text-xs font-semibold text-gray-700 dark:text-gray-300">
-                <Shield size={14} />
-                Select Your Role
-              </label>
-              <div className="grid grid-cols-2 gap-3">
-                {ROLES.map((r) => (
-                  <button
-                    key={r.value}
-                    type="button"
-                    onClick={() => setRole(r.value)}
-                    className={`rounded-xl border-2 p-4 text-left transition ${
-                      role === r.value
-                        ? "border-green-600 bg-green-50 dark:border-green-500 dark:bg-green-950/30"
-                        : "border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800/50 dark:hover:border-gray-600"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <p className={`text-sm font-bold ${role === r.value ? "text-green-700 dark:text-green-400" : "text-gray-800 dark:text-gray-200"}`}>
-                        {r.label}
-                      </p>
-                      {role === r.value && (
-                        <div className="h-2.5 w-2.5 rounded-full bg-green-600 dark:bg-green-400" />
-                      )}
-                    </div>
-                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 leading-tight">
-                      {r.description}
-                    </p>
-                  </button>
-                ))}
-              </div>
             </div>
 
             {/* Submit */}

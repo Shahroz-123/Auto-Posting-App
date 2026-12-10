@@ -19,8 +19,11 @@ import {
   Send,
   AlertCircle,
   ArrowUpRight,
+  KeyRound,
 } from "lucide-react";
 import ConnectSocialModal from "@/components/ConnectSocialModal";
+import ToolsIntegrationsSection from "@/components/ToolsIntegrationsSection";
+import { useAuth } from "@/components/AuthContext";
 
 interface CompanySummary {
   id: number;
@@ -83,6 +86,7 @@ interface AdminDashboardData {
 }
 
 export default function AdminDashboardPage() {
+  const { user: currentUser, refresh: refreshAuth } = useAuth();
   const [data, setData] = useState<AdminDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
@@ -109,6 +113,15 @@ export default function AdminDashboardPage() {
   const [socialModalCompany, setSocialModalCompany] = useState<CompanySummary | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
+  // Admin Credentials Modal
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [profileEmail, setProfileEmail] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [profileError, setProfileError] = useState("");
+  const [savingProfile, setSavingProfile] = useState(false);
+
   const loadData = async () => {
     try {
       setLoading(true);
@@ -134,6 +147,50 @@ export default function AdminDashboardPage() {
   const showToast = (msg: string) => {
     setActionMsg(msg);
     setTimeout(() => setActionMsg(""), 3500);
+  };
+
+  const openProfileModal = () => {
+    setProfileEmail(currentUser?.email || "");
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmNewPassword("");
+    setProfileError("");
+    setIsProfileModalOpen(true);
+  };
+
+  const handleUpdateProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setProfileError("");
+
+    if (newPassword && newPassword !== confirmNewPassword) {
+      setProfileError("New passwords do not match.");
+      return;
+    }
+
+    try {
+      setSavingProfile(true);
+      const res = await fetch("/api/admin/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          currentPassword,
+          newEmail: profileEmail,
+          newPassword,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setProfileError(json.error || "Failed to update admin credentials.");
+        return;
+      }
+      setIsProfileModalOpen(false);
+      showToast("Admin email / password updated successfully.");
+      await Promise.all([refreshAuth(), loadData()]);
+    } catch {
+      setProfileError("Network error while updating credentials.");
+    } finally {
+      setSavingProfile(false);
+    }
   };
 
   const handleCreateUser = async (e: React.FormEvent) => {
@@ -371,6 +428,13 @@ export default function AdminDashboardPage() {
             <Plus size={16} />
             <span>Add Company</span>
           </button>
+          <button
+            onClick={openProfileModal}
+            className="flex items-center gap-2 rounded-xl bg-green-700/80 border border-white/25 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-green-700"
+          >
+            <KeyRound size={16} />
+            <span>Admin Email & Password</span>
+          </button>
           <Link
             href="/create"
             className="flex items-center gap-1.5 rounded-xl bg-black/25 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-black/40"
@@ -584,23 +648,29 @@ export default function AdminDashboardPage() {
                     </td>
 
                     <td className="py-4 text-right">
-                      <div className="inline-flex items-center gap-2">
-                        <button
-                          onClick={() => handleToggleRole(u)}
-                          disabled={busyId === `role-${u.id}`}
-                          className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
-                        >
-                          {u.role === "ADMIN" ? "Make User" : "Make Admin"}
-                        </button>
-                        <button
-                          onClick={() => handleDeleteUser(u)}
-                          disabled={busyId === `del-user-${u.id}`}
-                          className="rounded-lg border border-red-200 p-1.5 text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/40"
-                          title="Delete user"
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      </div>
+                      {u.id === currentUser?.userId ? (
+                        <span className="inline-flex items-center rounded-lg bg-green-50 px-3 py-1.5 text-xs font-semibold text-green-700 dark:bg-green-950/60 dark:text-green-300">
+                          You (Admin)
+                        </span>
+                      ) : (
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            onClick={() => handleToggleRole(u)}
+                            disabled={busyId === `role-${u.id}`}
+                            className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+                          >
+                            {u.role === "ADMIN" ? "Make User" : "Make Admin"}
+                          </button>
+                          <button
+                            onClick={() => handleDeleteUser(u)}
+                            disabled={busyId === `del-user-${u.id}`}
+                            className="rounded-lg border border-red-200 p-1.5 text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/40"
+                            title="Delete user"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 );
@@ -611,6 +681,9 @@ export default function AdminDashboardPage() {
       </section>
 
       {/* All Companies & Social Accounts */}
+      {/* Creative & Productivity Integrations (CapCut, Canva, ChatGPT, Google Drive, Trello) */}
+      <ToolsIntegrationsSection />
+
       <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs dark:border-gray-800 dark:bg-gray-900">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -941,6 +1014,109 @@ export default function AdminDashboardPage() {
           onClose={() => setSocialModalCompany(null)}
           onUpdated={loadData}
         />
+      )}
+
+      {/* Admin Email & Password Modal */}
+      {isProfileModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 shadow-xl dark:border-gray-800 dark:bg-gray-900">
+            <div className="mb-4 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <KeyRound size={18} className="text-green-700 dark:text-green-400" />
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+                  Update Admin Email & Password
+                </h3>
+              </div>
+              <button
+                onClick={() => setIsProfileModalOpen(false)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {profileError && (
+              <div className="mb-4 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-400">
+                <AlertCircle size={15} className="shrink-0" />
+                <span>{profileError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleUpdateProfile} className="space-y-4">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-300">
+                  Admin Email
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={profileEmail}
+                  onChange={(e) => setProfileEmail(e.target.value)}
+                  placeholder="admin@company.com"
+                  className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-300">
+                  Current Password
+                </label>
+                <input
+                  type="password"
+                  required
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  placeholder="Enter current password"
+                  className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-300">
+                  New Password (optional — leave blank to keep current)
+                </label>
+                <input
+                  type="password"
+                  minLength={8}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Minimum 8 characters"
+                  className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                />
+              </div>
+              {newPassword && (
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-300">
+                    Confirm New Password
+                  </label>
+                  <input
+                    type="password"
+                    minLength={8}
+                    required
+                    value={confirmNewPassword}
+                    onChange={(e) => setConfirmNewPassword(e.target.value)}
+                    placeholder="Re-enter new password"
+                    className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                  />
+                </div>
+              )}
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsProfileModalOpen(false)}
+                  className="rounded-xl border border-gray-200 px-4 py-2 text-xs font-semibold text-gray-600 dark:border-gray-700 dark:text-gray-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingProfile}
+                  className="rounded-xl bg-green-700 px-5 py-2 text-xs font-bold text-white hover:bg-green-800 disabled:opacity-50"
+                >
+                  {savingProfile ? "Updating..." : "Save Credentials"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </main>
   );

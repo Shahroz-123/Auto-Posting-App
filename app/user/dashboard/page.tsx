@@ -19,6 +19,7 @@ import {
   Circle,
 } from "lucide-react";
 import ConnectSocialModal from "@/components/ConnectSocialModal";
+import ToolsIntegrationsSection from "@/components/ToolsIntegrationsSection";
 
 interface SocialAccountItem {
   id: number;
@@ -507,6 +508,9 @@ export default function UserDashboardPage() {
           </div>
         </div>
       </section>
+
+      {/* Creative & Productivity Integrations (CapCut, Canva, ChatGPT, Google Drive, Trello) */}
+      <ToolsIntegrationsSection />
 
       {/* Add Company Modal */}
       {isAddCompanyOpen && (
