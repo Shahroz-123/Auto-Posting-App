@@ -20,6 +20,8 @@ import {
   AlertCircle,
   ArrowUpRight,
   KeyRound,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import ConnectSocialModal from "@/components/ConnectSocialModal";
 import ToolsIntegrationsSection from "@/components/ToolsIntegrationsSection";
@@ -112,6 +114,11 @@ export default function AdminDashboardPage() {
 
   const [socialModalCompany, setSocialModalCompany] = useState<CompanySummary | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+
+  // Collapsible section states
+  const [showAllUsers, setShowAllUsers] = useState(false);
+  const [showAllCompanies, setShowAllCompanies] = useState(false);
+  const [showAllPosts, setShowAllPosts] = useState(false);
 
   // Admin Credentials Modal
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
@@ -521,6 +528,9 @@ export default function AdminDashboardPage() {
         </section>
       )}
 
+      {/* Main Content + Right Integrated Tools Sidebar */}
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+        <div className="space-y-8 xl:col-span-8">
       {/* User Accounts Management */}
       <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs dark:border-gray-800 dark:bg-gray-900">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
@@ -569,7 +579,7 @@ export default function AdminDashboardPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-              {filteredUsers.map((u) => {
+              {filteredUsers.slice(0, showAllUsers ? undefined : 4).map((u) => {
                 const unassignedCompanies =
                   data?.companies.filter(
                     (c) => !u.companyMembers.some((m) => m.company.id === c.id)
@@ -678,12 +688,26 @@ export default function AdminDashboardPage() {
             </tbody>
           </table>
         </div>
+
+        {filteredUsers.length > 4 && (
+          <div className="mt-4 flex justify-center border-t border-gray-100 pt-3 dark:border-gray-800">
+            <button
+              type="button"
+              onClick={() => setShowAllUsers((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+            >
+              <span>
+                {showAllUsers
+                  ? "Show Less Users"
+                  : `Show All ${filteredUsers.length} Users (${filteredUsers.length - 4} more)`}
+              </span>
+              {showAllUsers ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+            </button>
+          </div>
+        )}
       </section>
 
       {/* All Companies & Social Accounts */}
-      {/* Creative & Productivity Integrations (CapCut, Canva, ChatGPT, Google Drive, Trello) */}
-      <ToolsIntegrationsSection />
-
       <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs dark:border-gray-800 dark:bg-gray-900">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -703,7 +727,7 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {data?.companies.map((c) => {
+          {(data?.companies ?? []).slice(0, showAllCompanies ? undefined : 3).map((c) => {
             const connected = c.socialAccounts.filter((a) => a.connected);
             return (
               <div
@@ -766,15 +790,39 @@ export default function AdminDashboardPage() {
             );
           })}
         </div>
+
+        {(data?.companies.length ?? 0) > 3 && (
+          <div className="mt-4 flex justify-center border-t border-gray-100 pt-3 dark:border-gray-800">
+            <button
+              type="button"
+              onClick={() => setShowAllCompanies((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+            >
+              <span>
+                {showAllCompanies
+                  ? "Show Less Companies"
+                  : `Show All ${data?.companies.length} Companies (${(data?.companies.length ?? 0) - 3} more)`}
+              </span>
+              {showAllCompanies ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+            </button>
+          </div>
+        )}
       </section>
 
       {/* Recent Posts Across All Accounts */}
       <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs dark:border-gray-800 dark:bg-gray-900">
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-              Recent Posts Across All Accounts
-            </h2>
+            <div className="flex items-center gap-2">
+              <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+                Recent Posts Across All Accounts
+              </h2>
+              {data && data.recentPosts.length > 0 && (
+                <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-[11px] font-bold text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                  {data.recentPosts.length}
+                </span>
+              )}
+            </div>
             <p className="text-xs text-gray-500 dark:text-gray-400">
               Publish, monitor, or delete posts created by any user.
             </p>
@@ -791,10 +839,10 @@ export default function AdminDashboardPage() {
           {data?.recentPosts.length === 0 ? (
             <p className="py-6 text-center text-sm text-gray-400">No posts created yet.</p>
           ) : (
-            data?.recentPosts.map((post) => (
+            (data?.recentPosts ?? []).slice(0, showAllPosts ? undefined : 3).map((post) => (
               <div
                 key={post.id}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-gray-200 p-4 dark:border-gray-800 dark:bg-gray-950/30"
+                className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-gray-200 bg-gray-50/40 p-4 transition hover:border-green-300 hover:bg-white dark:border-gray-800 dark:bg-gray-950/30 dark:hover:border-green-800 dark:hover:bg-gray-900"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -850,7 +898,31 @@ export default function AdminDashboardPage() {
             ))
           )}
         </div>
+
+        {(data?.recentPosts.length ?? 0) > 3 && (
+          <div className="mt-4 flex justify-center border-t border-gray-100 pt-3 dark:border-gray-800">
+            <button
+              type="button"
+              onClick={() => setShowAllPosts((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+            >
+              <span>
+                {showAllPosts
+                  ? "Show Less Posts"
+                  : `Show All ${data?.recentPosts.length} Recent Posts (${(data?.recentPosts.length ?? 0) - 3} more)`}
+              </span>
+              {showAllPosts ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+            </button>
+          </div>
+        )}
       </section>
+        </div>
+
+        {/* Right Section: Integrated Tools */}
+        <aside className="xl:col-span-4">
+          <ToolsIntegrationsSection variant="sidebar" />
+        </aside>
+      </div>
 
       {/* Add User Modal */}
       {isAddUserOpen && (

@@ -107,7 +107,11 @@ function isSafeHttpUrl(url: string): boolean {
   }
 }
 
-export default function ToolsIntegrationsSection() {
+export default function ToolsIntegrationsSection({
+  variant = "full",
+}: {
+  variant?: "full" | "sidebar";
+}) {
   const [attachedUrls, setAttachedUrls] = useState<Partial<Record<ToolId, string>>>({});
   const [activeToolId, setActiveToolId] = useState<ToolId | null>(null);
   const [editingTool, setEditingTool] = useState<ToolConfig | null>(null);
@@ -183,26 +187,58 @@ export default function ToolsIntegrationsSection() {
   const activeUrl = activeTool
     ? attachedUrls[activeTool.id] || activeTool.defaultUrl
     : "";
+  const linkedCount = TOOLS.filter((t) => Boolean(attachedUrls[t.id])).length;
+  const isSidebar = variant === "sidebar";
 
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs dark:border-gray-800 dark:bg-gray-900">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-0.5 text-[11px] font-semibold text-green-700 dark:bg-green-950/60 dark:text-green-300">
-            <Sparkles size={12} />
-            <span>Creative & Productivity Integrations</span>
+    <section
+      className={
+        isSidebar
+          ? "rounded-2xl border border-gray-200 bg-white shadow-xs overflow-hidden xl:sticky xl:top-6 dark:border-gray-800 dark:bg-gray-900"
+          : "rounded-2xl border border-gray-200 bg-white p-6 shadow-xs dark:border-gray-800 dark:bg-gray-900"
+      }
+    >
+      {isSidebar ? (
+        <div className="border-b border-gray-100 bg-gradient-to-br from-emerald-950 via-green-900 to-teal-900 p-5 text-white dark:border-gray-800">
+          <div className="flex items-center justify-between gap-2">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold backdrop-blur-xs">
+              <Sparkles size={12} />
+              <span>Integrated Tools</span>
+            </div>
+            <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold">
+              {linkedCount}/{TOOLS.length} Linked
+            </span>
           </div>
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-            Connected Workspace Tools (iframe)
-          </h2>
-          <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-            Attach your CapCut, Canva, ChatGPT, Google Drive, or Trello links and open them directly inside an embedded iframe.
+          <h2 className="mt-2.5 text-base font-bold">Creative &amp; AI Suite</h2>
+          <p className="mt-0.5 text-xs text-emerald-100/90">
+            Launch or attach CapCut, Canva, ChatGPT, Google Drive &amp; Trello right from your dashboard.
           </p>
         </div>
-      </div>
+      ) : (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-0.5 text-[11px] font-semibold text-green-700 dark:bg-green-950/60 dark:text-green-300">
+              <Sparkles size={12} />
+              <span>Creative &amp; Productivity Integrations</span>
+            </div>
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+              Connected Workspace Tools (iframe)
+            </h2>
+            <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+              Attach your CapCut, Canva, ChatGPT, Google Drive, or Trello links and open them directly inside an embedded iframe.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* 5 Tool Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div
+        className={
+          isSidebar
+            ? "space-y-3 p-4"
+            : "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5"
+        }
+      >
         {TOOLS.map((tool) => {
           const Icon = tool.icon;
           const customUrl = attachedUrls[tool.id];
@@ -298,9 +334,22 @@ export default function ToolsIntegrationsSection() {
         })}
       </div>
 
-      {/* Embedded iframe Workspace */}
+      {/* Embedded iframe Workspace (Modal in sidebar mode, inline in full mode) */}
       {activeTool && (
-        <div className="mt-6 overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-950">
+        <div
+          className={
+            isSidebar
+              ? "fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+              : "mt-6 overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-950"
+          }
+        >
+          <div
+            className={
+              isSidebar
+                ? "w-full max-w-5xl overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 shadow-2xl dark:border-gray-700 dark:bg-gray-950"
+                : ""
+            }
+          >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 py-3 dark:border-gray-800 dark:bg-gray-900">
             <div className="flex items-center gap-2.5 min-w-0">
               <div
@@ -373,11 +422,12 @@ export default function ToolsIntegrationsSection() {
             src={activeUrl}
             title={`${activeTool.name} Embedded Workspace`}
             className={`w-full border-0 bg-white transition-all ${
-              isExpanded ? "h-[760px]" : "h-[520px]"
+              isExpanded ? "h-[760px]" : isSidebar ? "h-[600px]" : "h-[520px]"
             }`}
             allow="clipboard-read; clipboard-write; fullscreen; microphone; camera"
             referrerPolicy="no-referrer-when-downgrade"
           />
+          </div>
         </div>
       )}
 

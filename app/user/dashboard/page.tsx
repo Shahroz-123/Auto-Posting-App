@@ -17,6 +17,8 @@ import {
   User as UserIcon,
   AlertCircle,
   Circle,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import ConnectSocialModal from "@/components/ConnectSocialModal";
 import ToolsIntegrationsSection from "@/components/ToolsIntegrationsSection";
@@ -92,6 +94,10 @@ export default function UserDashboardPage() {
   // Connect Social Modal
   const [socialModalCompany, setSocialModalCompany] = useState<CompanyItem | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+
+  // Collapsible section states
+  const [showAllCompanies, setShowAllCompanies] = useState(false);
+  const [showAllPosts, setShowAllPosts] = useState(false);
 
   const loadData = async () => {
     try {
@@ -299,6 +305,9 @@ export default function UserDashboardPage() {
         </section>
       )}
 
+      {/* Main Content + Right Integrated Tools Sidebar */}
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+        <div className="space-y-8 xl:col-span-8">
       {/* My Companies & Connected Social Media Accounts */}
       <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs dark:border-gray-800 dark:bg-gray-900">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
@@ -337,8 +346,9 @@ export default function UserDashboardPage() {
             </button>
           </div>
         ) : (
+          <>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {data?.companies.map((c) => {
+            {(data?.companies ?? []).slice(0, showAllCompanies ? undefined : 3).map((c) => {
               const connected = c.socialAccounts.filter((a) => a.connected);
               return (
                 <div
@@ -390,6 +400,23 @@ export default function UserDashboardPage() {
               );
             })}
           </div>
+          {(data?.companies.length ?? 0) > 3 && (
+            <div className="mt-4 flex justify-center border-t border-gray-100 pt-3 dark:border-gray-800">
+              <button
+                type="button"
+                onClick={() => setShowAllCompanies((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+              >
+                <span>
+                  {showAllCompanies
+                    ? "Show Less Companies"
+                    : `Show All ${data?.companies.length} Companies (${(data?.companies.length ?? 0) - 3} more)`}
+                </span>
+                {showAllCompanies ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </button>
+            </div>
+          )}
+          </>
         )}
       </section>
 
@@ -413,7 +440,7 @@ export default function UserDashboardPage() {
                 No posts yet. Click &ldquo;Create &amp; Publish Post&rdquo; to get started!
               </p>
             ) : (
-              data?.posts.map((post) => (
+              (data?.posts ?? []).slice(0, showAllPosts ? undefined : 3).map((post) => (
                 <div
                   key={post.id}
                   className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 p-3.5 dark:border-gray-800 dark:bg-gray-950/30"
@@ -454,6 +481,23 @@ export default function UserDashboardPage() {
               ))
             )}
           </div>
+
+          {(data?.posts.length ?? 0) > 3 && (
+            <div className="mt-4 flex justify-center border-t border-gray-100 pt-3 dark:border-gray-800">
+              <button
+                type="button"
+                onClick={() => setShowAllPosts((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+              >
+                <span>
+                  {showAllPosts
+                    ? "Show Less Posts"
+                    : `Show All ${data?.posts.length} Posts (${(data?.posts.length ?? 0) - 3} more)`}
+                </span>
+                {showAllPosts ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </button>
+            </div>
+          )}
         </div>
 
         {/* My Tasks */}
@@ -506,11 +550,32 @@ export default function UserDashboardPage() {
               ))
             )}
           </div>
+
+          {(data?.posts.length ?? 0) > 3 && (
+            <div className="mt-4 flex justify-center border-t border-gray-100 pt-3 dark:border-gray-800">
+              <button
+                type="button"
+                onClick={() => setShowAllPosts((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+              >
+                <span>
+                  {showAllPosts
+                    ? "Show Less Posts"
+                    : `Show All ${data?.posts.length} Posts (${(data?.posts.length ?? 0) - 3} more)`}
+                </span>
+                {showAllPosts ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </button>
+            </div>
+          )}
         </div>
       </section>
+        </div>
 
-      {/* Creative & Productivity Integrations (CapCut, Canva, ChatGPT, Google Drive, Trello) */}
-      <ToolsIntegrationsSection />
+        {/* Right Section: Integrated Tools */}
+        <aside className="xl:col-span-4">
+          <ToolsIntegrationsSection variant="sidebar" />
+        </aside>
+      </div>
 
       {/* Add Company Modal */}
       {isAddCompanyOpen && (
