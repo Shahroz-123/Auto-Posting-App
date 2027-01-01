@@ -46,14 +46,18 @@ Return your response strictly in valid JSON format without markdown code blocks:
   }
 }`;
 
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 25_000);
+
         const geminiRes = await fetch(
-          "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+          "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
           {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
               "x-goog-api-key": apiKey,
             },
+            signal: controller.signal,
             body: JSON.stringify({
               contents: [
                 {
@@ -65,18 +69,23 @@ Return your response strictly in valid JSON format without markdown code blocks:
               },
             }),
           }
-        );
+        ).finally(() => clearTimeout(timeout));
 
         if (!geminiRes.ok) {
-          const errorData = await geminiRes.json();
+          const errorData = await geminiRes.json().catch(() => null);
           console.error("Gemini API Error:", errorData);
-          throw new Error("Gemini API request failed");
+          const providerMessage =
+            errorData?.error?.message ||
+            `Gemini API request failed with status ${geminiRes.status}`;
+          throw new Error(providerMessage);
         }
 
         const geminiData = await geminiRes.json();
 
         const rawText =
-          geminiData?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          geminiData?.candidates?.[0]?.content?.parts
+            ?.map((part: { text?: string }) => part.text || "")
+            .join("") || "";
 
         if (!rawText) {
           throw new Error("Gemini returned an empty response");
@@ -88,7 +97,7 @@ Return your response strictly in valid JSON format without markdown code blocks:
 
         return NextResponse.json({
           ...parsed,
-          source: "Gemini-3.8-Flash",
+          source: "Gemini Flash",
         });
       } catch (geminiError) {
         console.warn(

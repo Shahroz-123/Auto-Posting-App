@@ -68,6 +68,9 @@ export default function CreatePostForm() {
           setCustomCaptions(data.customCaptions as any);
         }
         setMessage("✨ Full post generated! You can now Publish Now, Schedule, or Save Draft below.");
+      } else {
+        const data = await res.json().catch(() => null);
+        setMessage(data?.error || "AI generation failed. Please try again.");
       }
     } catch (err: any) {
       setMessage(`Generation error: ${err.message}`);

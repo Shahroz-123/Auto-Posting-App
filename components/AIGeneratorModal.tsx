@@ -46,12 +46,14 @@ export default function AIGeneratorModal({
     source?: string;
   } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [error, setError] = useState("");
 
   if (!isOpen) return null;
 
   const handleGenerate = async () => {
     try {
       setLoading(true);
+      setError("");
       const res = await fetch("/api/ai/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -67,9 +69,13 @@ export default function AIGeneratorModal({
       if (res.ok) {
         const data = await res.json();
         setResult(data);
+      } else {
+        const data = await res.json().catch(() => null);
+        setError(data?.error || "AI generation failed. Please try again.");
       }
     } catch (err) {
       console.error("AI Generation failed:", err);
+      setError(err instanceof Error ? err.message : "AI generation failed.");
     } finally {
       setLoading(false);
     }
@@ -191,6 +197,12 @@ export default function AIGeneratorModal({
               </>
             )}
           </button>
+
+          {error && (
+            <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300">
+              {error}
+            </div>
+          )}
 
           {/* Generated Result Preview */}
           {result && (
