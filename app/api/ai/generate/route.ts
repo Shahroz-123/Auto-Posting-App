@@ -44,41 +44,62 @@ Return only valid JSON in this exact structure:
   }
 }`;
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 25_000);
+    const modelNames = [
+      "gemini-flash-lite-latest",
+      "gemini-flash-latest",
+      "gemini-3.8-flash",
+      "gemini-3.5-flash",
+    ];
 
-    let geminiRes: Response;
-    try {
-      geminiRes = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
-        },
-        signal: controller.signal,
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: promptText }] }],
-          generationConfig: {
-            responseMimeType: "application/json",
-            temperature: 0.8,
-          },
-        }),
+    let geminiRes: Response | null = null;
+    let lastProviderMessage = "Gemini is currently unavailable.";
+
+    for (const modelName of modelNames) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15_000);
+
+      try {
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": apiKey,
+            },
+            signal: controller.signal,
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: promptText }] }],
+              generationConfig: {
+                responseMimeType: "application/json",
+                temperature: 0.8,
+              },
+            }),
+          }
+        );
+
+        if (response.ok) {
+          geminiRes = response;
+          break;
+        }
+
+        const errorData = await response.json().catch(() => null);
+        lastProviderMessage =
+          errorData?.error?.message ||
+          `Gemini request failed with status ${response.status}`;
+        console.warn(`Gemini model ${modelName} failed:`, lastProviderMessage);
+      } catch (error) {
+        lastProviderMessage =
+          error instanceof Error ? error.message : "Gemini request timed out.";
+        console.warn(`Gemini model ${modelName} failed:`, lastProviderMessage);
+      } finally {
+        clearTimeout(timeout);
       }
-      );
-    } finally {
-      clearTimeout(timeout);
     }
 
-    if (!geminiRes.ok) {
-      const errorData = await geminiRes.json().catch(() => null);
-      const providerMessage =
-      errorData?.error?.message ||
-      `Gemini request failed with status ${geminiRes.status}`;
-      console.error("Gemini API Error:", providerMessage);
+    if (!geminiRes) {
       return NextResponse.json(
-      { error: providerMessage },
+      { error: lastProviderMessage },
       { status: 502 }
       );
     }
