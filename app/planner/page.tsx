@@ -158,7 +158,7 @@ export default function ContentPlannerPage() {
       {/* Controls Bar */}
       <section className="flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm md:flex-row md:items-center md:justify-between dark:border-gray-800 dark:bg-gray-900">
         {/* Company Filter */}
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <div className="flex items-center gap-2 text-xs font-semibold text-gray-500 dark:text-gray-400">
             <Filter size={15} />
             <span>Workspace:</span>
@@ -166,7 +166,7 @@ export default function ContentPlannerPage() {
           <select
             value={selectedCompany}
             onChange={(e) => setSelectedCompany(e.target.value)}
-            className="rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-sm text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+            className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-sm text-gray-900 outline-none focus:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
           >
             <option value="all">All Companies in DB</option>
             {companies.map((c) => (
