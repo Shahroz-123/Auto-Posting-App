@@ -12,12 +12,13 @@ import {
   Moon,
   LogOut,
   LayoutDashboard,
+  Menu,
 } from "lucide-react";
 import { useUserRole } from "@/components/UserRoleContext";
 import { useTheme } from "@/components/ThemeContext";
 import { useAuth } from "@/components/AuthContext";
 
-export default function Header() {
+export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
   const { role, isAdmin } = useUserRole();
   const { user, logout } = useAuth();
   const { resolvedTheme, toggleTheme } = useTheme();
@@ -33,19 +34,28 @@ export default function Header() {
     .toUpperCase();
 
   return (
-    <header className="flex h-20 items-center justify-between border-b border-gray-200 bg-white px-8 transition-colors dark:border-gray-800 dark:bg-gray-900">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-gray-200 bg-white px-4 transition-colors sm:h-20 sm:px-6 lg:px-8 dark:border-gray-800 dark:bg-gray-900">
+      <button
+        type="button"
+        aria-label="Open navigation"
+        onClick={onMenuClick}
+        className="mr-2 rounded-lg p-2 text-gray-600 hover:bg-gray-100 lg:hidden dark:text-gray-300 dark:hover:bg-gray-800"
+      >
+        <Menu size={22} />
+      </button>
+
       {/* Search */}
-      <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 dark:border-gray-700 dark:bg-gray-800">
+      <div className="hidden min-w-0 items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 md:flex dark:border-gray-700 dark:bg-gray-800">
         <Search size={17} className="text-gray-400" />
         <input
           type="text"
           placeholder="Search campaigns, companies, posts..."
-          className="w-64 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400 dark:text-gray-100 dark:placeholder:text-gray-500"
+          className="w-40 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400 lg:w-64 dark:text-gray-100 dark:placeholder:text-gray-500"
         />
       </div>
 
       {/* Right Side: Role Badge, Theme Toggle & User Profile */}
-      <div className="flex items-center gap-4">
+      <div className="ml-auto flex items-center gap-1 sm:gap-2 lg:gap-4">
         <div className="hidden sm:flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700 dark:bg-gray-800 dark:text-gray-300">
           <span className={`h-2 w-2 rounded-full ${isAdmin ? "bg-green-600" : "bg-blue-600"}`} />
           <span>
@@ -65,7 +75,7 @@ export default function Header() {
 
         <button
           aria-label="Notifications"
-          className="relative rounded-lg p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-800 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100"
+          className="relative hidden rounded-lg p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-800 sm:block dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100"
         >
           <Bell size={20} />
           <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-gray-900" />
@@ -75,7 +85,7 @@ export default function Header() {
         <div className="relative">
           <button
             onClick={() => setDropdownOpen(!dropdownOpen)}
-            className="flex items-center gap-3 rounded-xl border border-gray-200 p-1.5 pr-3 transition hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800"
+            className="flex items-center gap-2 rounded-xl border border-gray-200 p-1.5 transition hover:bg-gray-50 sm:gap-3 sm:pr-3 dark:border-gray-700 dark:hover:bg-gray-800"
           >
             <div
               className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-bold text-white ${
@@ -85,7 +95,7 @@ export default function Header() {
               {initials || "U"}
             </div>
 
-            <div className="text-left">
+            <div className="hidden text-left sm:block">
               <p className="text-xs font-bold leading-tight text-gray-900 dark:text-white">
                 {displayName}
               </p>

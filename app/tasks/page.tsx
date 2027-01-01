@@ -151,7 +151,7 @@ export default function TasksPage() {
   const pendingCount = tasks.filter((t) => !t.completed).length;
 
   return (
-    <div className="space-y-8 p-8">
+    <div className="space-y-6 p-4 sm:space-y-8 sm:p-6 lg:p-8">
       {/* Back Button */}
       <BackButton href="/" label="Back to Dashboard" />
 
@@ -176,7 +176,7 @@ export default function TasksPage() {
       </section>
 
       {/* Stats Counters */}
-      <section className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
           <p className="text-xs font-medium text-gray-500 dark:text-gray-400">Pending Tasks</p>
           <p className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">{pendingCount}</p>

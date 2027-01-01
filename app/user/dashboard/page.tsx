@@ -203,7 +203,7 @@ export default function UserDashboardPage() {
   }
 
   return (
-    <main className="space-y-8 p-6 lg:p-8">
+    <main className="space-y-6 p-4 sm:space-y-8 sm:p-6 lg:p-8">
       {/* User Welcome Banner */}
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-blue-200 bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 p-6 text-white shadow-sm dark:border-blue-900/60">
         <div>

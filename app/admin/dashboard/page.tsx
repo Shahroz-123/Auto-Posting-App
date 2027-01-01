@@ -406,7 +406,7 @@ export default function AdminDashboardPage() {
     }) || [];
 
   return (
-    <main className="space-y-8 p-6 lg:p-8">
+    <main className="space-y-6 p-4 sm:space-y-8 sm:p-6 lg:p-8">
       {/* Header Banner */}
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-green-200 bg-gradient-to-r from-green-900 via-green-800 to-emerald-800 p-6 text-white shadow-sm dark:border-green-900">
         <div>

@@ -219,7 +219,7 @@ function SocialAccountsContent() {
   };
 
   return (
-    <div className="space-y-8 p-8">
+    <div className="space-y-6 p-4 sm:space-y-8 sm:p-6 lg:p-8">
       <BackButton href="/" label="Back to Dashboard" />
 
       {/* Header */}

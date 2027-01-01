@@ -19,8 +19,15 @@ import {
 } from "lucide-react";
 import { useUserRole } from "@/components/UserRoleContext";
 import { useAuth } from "@/components/AuthContext";
+import { X } from "lucide-react";
 
-export default function Sidebar() {
+export default function Sidebar({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
   const pathname = usePathname();
   const { isAdmin } = useUserRole();
   const { user, logout } = useAuth();
@@ -91,9 +98,14 @@ export default function Sidebar() {
   ].filter((item) => !item.adminOnly || isAdmin);
 
   return (
-    <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col overflow-y-auto border-r border-gray-200 bg-white p-5 shadow-xs transition-colors dark:border-gray-800 dark:bg-gray-900">
+    <aside
+      className={`fixed inset-y-0 left-0 z-50 flex h-screen w-72 shrink-0 flex-col overflow-y-auto border-r border-gray-200 bg-white p-5 shadow-xl transition-transform duration-200 lg:sticky lg:z-auto lg:w-64 lg:translate-x-0 lg:shadow-xs dark:border-gray-800 dark:bg-gray-900 ${
+        open ? "translate-x-0" : "-translate-x-full"
+      }`}
+    >
       {/* Logo */}
-      <Link href={dashboardHref} className="group mb-8 block transition">
+      <div className="mb-8 flex items-start justify-between">
+      <Link href={dashboardHref} onClick={onClose} className="group block transition">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-green-700 text-lg font-bold text-white shadow-sm transition group-hover:bg-green-800">
             M
@@ -108,6 +120,15 @@ export default function Sidebar() {
           </div>
         </div>
       </Link>
+        <button
+          type="button"
+          aria-label="Close navigation"
+          onClick={onClose}
+          className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 lg:hidden dark:text-gray-400 dark:hover:bg-gray-800"
+        >
+          <X size={20} />
+        </button>
+      </div>
 
       {/* Navigation */}
       <nav className="flex-1 space-y-1.5">
@@ -126,6 +147,7 @@ export default function Sidebar() {
             <Link
               key={item.name}
               href={item.href}
+              onClick={onClose}
               className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
                 isActive
                   ? "bg-green-50 font-semibold text-green-800 shadow-xs dark:bg-green-950/60 dark:text-green-300"
