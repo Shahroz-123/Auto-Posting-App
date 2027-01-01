@@ -497,7 +497,7 @@ export default function CreatePostForm() {
           {/* Quick AI Post Generator by Description */}
           <section className="rounded-2xl border-2 border-purple-200 bg-gradient-to-br from-purple-50/80 via-white to-green-50/50 p-6 shadow-sm dark:border-purple-800/60 dark:from-purple-950/40 dark:via-gray-900 dark:to-green-950/30">
             <div className="flex items-center gap-2.5 mb-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-600 text-white shadow-xs">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-600 text-white shadow-xs">
                 <Sparkles size={18} />
               </div>
               <div>
