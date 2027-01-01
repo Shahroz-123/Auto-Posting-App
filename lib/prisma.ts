@@ -6,7 +6,14 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
-const connectionString = process.env.DATABASE_URL;
+const connectionString = process.env.DATABASE_URL?.trim();
+
+if (!connectionString) {
+  throw new Error(
+    "DATABASE_URL is not configured. Set it to the Neon/PostgreSQL connection string in the deployment environment."
+  );
+}
+
 const pool = new Pool({ connectionString });
 const adapter = new PrismaPg(pool);
 
