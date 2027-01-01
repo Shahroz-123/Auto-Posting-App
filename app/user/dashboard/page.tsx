@@ -203,33 +203,33 @@ export default function UserDashboardPage() {
   }
 
   return (
-    <main className="space-y-6 p-4 sm:space-y-8 sm:p-6 lg:p-8">
+    <main className="space-y-3 p-3 sm:space-y-8 sm:p-6 lg:p-8">
       {/* User Welcome Banner */}
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-blue-200 bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 p-6 text-white shadow-sm dark:border-blue-900/60">
+      <section className="flex items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 p-4 text-white shadow-sm sm:p-6 dark:border-blue-900/60">
         <div>
-          <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
+          <div className="mb-1.5 inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-semibold">
             <UserIcon size={13} />
-            <span>User Workspace · {data?.user.email}</span>
+            <span className="truncate">User Workspace · {data?.user.email}</span>
           </div>
-          <h1 className="text-2xl font-bold">
+          <h1 className="text-xl font-bold sm:text-2xl">
             Welcome, {data?.user.name || "User"}
           </h1>
-          <p className="mt-1 text-sm text-blue-100">
+          <p className="mt-1 hidden text-sm text-blue-100 sm:block">
             Manage your own companies, connected social media accounts, posts, and tasks.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex shrink-0 flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
           <button
             onClick={() => setIsAddCompanyOpen(true)}
-            className="flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-slate-900 shadow-xs transition hover:bg-blue-50"
+            className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-2 text-[11px] font-bold text-slate-900 shadow-xs transition hover:bg-blue-50 sm:px-4"
           >
             <Plus size={16} />
             <span>New Company</span>
           </button>
           <Link
             href="/create"
-            className="flex items-center gap-2 rounded-xl bg-green-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-green-700"
+            className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-green-600 px-3 py-2 text-[11px] font-bold text-white shadow-xs transition hover:bg-green-700 sm:px-4"
           >
             <Sparkles size={15} />
             <span>Create & Publish Post</span>
@@ -252,7 +252,7 @@ export default function UserDashboardPage() {
 
       {/* User Stats */}
       {data && (
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
           {[
             {
               title: "My Companies",
@@ -287,18 +287,18 @@ export default function UserDashboardPage() {
             return (
               <div
                 key={card.title}
-                className="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-gray-800 dark:bg-gray-900"
+                className="rounded-2xl border border-gray-200 bg-white p-3 shadow-xs sm:p-5 dark:border-gray-800 dark:bg-gray-900"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">
+                  <span className="text-[10px] font-semibold text-gray-500 sm:text-xs dark:text-gray-400">
                     {card.title}
                   </span>
-                  <div className={`rounded-xl p-2 ${card.color}`}>
-                    <Icon size={17} />
+                  <div className={`rounded-lg p-1.5 sm:rounded-xl sm:p-2 ${card.color}`}>
+                    <Icon size={15} className="sm:h-[17px] sm:w-[17px]" />
                   </div>
                 </div>
-                <p className="mt-3 text-2xl font-bold text-gray-900 dark:text-white">{card.value}</p>
-                <p className="mt-1 text-[11px] text-gray-500 dark:text-gray-400">{card.sub}</p>
+                <p className="mt-2 text-xl font-bold text-gray-900 sm:mt-3 sm:text-2xl dark:text-white">{card.value}</p>
+                <p className="mt-1 hidden text-[11px] text-gray-500 sm:block dark:text-gray-400">{card.sub}</p>
               </div>
             );
           })}
