@@ -99,7 +99,7 @@ export default function Sidebar({
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-50 flex h-screen w-72 shrink-0 flex-col overflow-y-auto border-r border-gray-200 bg-white p-5 shadow-xl transition-transform duration-200 lg:sticky lg:z-auto lg:w-64 lg:translate-x-0 lg:shadow-xs dark:border-gray-800 dark:bg-gray-900 ${
+      className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-[85vw] max-w-72 shrink-0 flex-col overflow-y-auto border-r border-gray-200 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl transition-transform duration-200 lg:sticky lg:z-auto lg:h-screen lg:w-64 lg:max-w-none lg:p-5 lg:translate-x-0 lg:shadow-xs dark:border-gray-800 dark:bg-gray-900 ${
         open ? "translate-x-0" : "-translate-x-full"
       }`}
     >

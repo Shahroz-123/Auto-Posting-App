@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import AppShell from "@/components/AppShell";
 import { UserRoleProvider } from "@/components/UserRoleContext";
@@ -10,6 +10,12 @@ export const metadata: Metadata = {
   title: "MarketHub | Digital Marketing Portal",
   description:
     "Centralized digital marketing management for multiple companies.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 const themeInitScript = `

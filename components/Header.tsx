@@ -34,7 +34,7 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
     .toUpperCase();
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-gray-200 bg-white px-4 transition-colors sm:h-20 sm:px-6 lg:px-8 dark:border-gray-800 dark:bg-gray-900">
+    <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-gray-200 bg-white px-3 pt-[env(safe-area-inset-top)] transition-colors sm:h-20 sm:px-6 lg:px-8 dark:border-gray-800 dark:bg-gray-900">
       <button
         type="button"
         aria-label="Open navigation"
@@ -108,7 +108,7 @@ export default function Header({ onMenuClick }: { onMenuClick: () => void }) {
           </button>
 
           {dropdownOpen && (
-            <div className="absolute right-0 z-50 mt-2 w-64 rounded-2xl border border-gray-100 bg-white p-2 shadow-xl animate-in fade-in zoom-in-95 duration-100 dark:border-gray-800 dark:bg-gray-900">
+            <div className="absolute right-0 z-50 mt-2 w-[calc(100vw-1.5rem)] max-w-64 rounded-2xl border border-gray-100 bg-white p-2 shadow-xl animate-in fade-in zoom-in-95 duration-100 dark:border-gray-800 dark:bg-gray-900">
               <div className="border-b border-gray-100 px-3 py-2.5 dark:border-gray-800">
                 <p className="text-xs font-bold text-gray-900 dark:text-white">{displayName}</p>
                 <p className="truncate text-[11px] text-gray-500 dark:text-gray-400">
