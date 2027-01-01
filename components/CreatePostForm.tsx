@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   ImagePlus,
@@ -43,6 +43,9 @@ export default function CreatePostForm() {
   const [isAIModalOpen, setIsAIModalOpen] = useState(false);
   const [quickPrompt, setQuickPrompt] = useState("");
   const [generatingQuick, setGeneratingQuick] = useState(false);
+  const livePreviewRef = useRef<HTMLElement>(null);
+  const [aiGenerated, setAiGenerated] = useState(false);
+  const [aiSource, setAiSource] = useState("");
 
   const handleQuickGenerate = async () => {
     try {
@@ -67,7 +70,13 @@ export default function CreatePostForm() {
         if (data.customCaptions) {
           setCustomCaptions(data.customCaptions as any);
         }
-        setMessage("✨ Full post generated! You can now Publish Now, Schedule, or Save Draft below.");
+        setAiGenerated(true);
+        setAiSource(data.source || "AI");
+        setPublishMode("draft");
+        setMessage("✨ AI draft generated. Review it in the Live Preview, then choose Publish, Schedule, or Save Draft.");
+        requestAnimationFrame(() => {
+          livePreviewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
       } else {
         const data = await res.json().catch(() => null);
         setMessage(data?.error || "AI generation failed. Please try again.");
@@ -207,6 +216,7 @@ export default function CreatePostForm() {
       ...previous,
       [platform]: value,
     }));
+    setAiGenerated(false);
 
   }
 
@@ -677,7 +687,10 @@ export default function CreatePostForm() {
 
             <textarea
               value={caption}
-              onChange={(e) => setCaption(e.target.value)}
+              onChange={(e) => {
+                setCaption(e.target.value);
+                setAiGenerated(false);
+              }}
               placeholder="Write something interesting about your company or product..."
               rows={7}
               maxLength={5000}
@@ -707,7 +720,10 @@ export default function CreatePostForm() {
 
               <input
                 value={hashtags}
-                onChange={(e) => setHashtags(e.target.value)}
+                onChange={(e) => {
+                  setHashtags(e.target.value);
+                  setAiGenerated(false);
+                }}
                 placeholder="#Marketing #Business"
                 className="w-full rounded-lg border border-gray-200 bg-white p-3 text-sm text-gray-900 outline-none focus:ring-2 focus:ring-green-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
               />
@@ -906,11 +922,28 @@ export default function CreatePostForm() {
 
           {/* Live Preview */}
 
-          <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
+          <section
+            ref={livePreviewRef}
+            className="scroll-mt-6 rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900"
+          >
 
-            <h2 className="mb-4 font-semibold text-gray-900 dark:text-white">
-              Live Preview
-            </h2>
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h2 className="font-semibold text-gray-900 dark:text-white">
+                Live Preview
+              </h2>
+              {aiGenerated && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-purple-100 px-2.5 py-1 text-[11px] font-bold text-purple-800 dark:bg-purple-950/60 dark:text-purple-300">
+                  <Sparkles size={12} />
+                  AI Draft - {aiSource}
+                </span>
+              )}
+            </div>
+
+            {aiGenerated && (
+              <div className="mb-4 rounded-lg border border-purple-200 bg-purple-50 px-3 py-2 text-xs text-purple-800 dark:border-purple-900/60 dark:bg-purple-950/30 dark:text-purple-300">
+                Review this generated draft before publishing. You can edit the caption or hashtags below.
+              </div>
+            )}
 
             {/* Preview Platform Selector */}
 
@@ -1324,7 +1357,13 @@ export default function CreatePostForm() {
             if (data.customCaptions) {
               setCustomCaptions(data.customCaptions as any);
             }
-            setMessage("✨ AI generated caption and hashtags applied successfully!");
+            setAiGenerated(true);
+            setAiSource("AI");
+            setPublishMode("draft");
+            setMessage("✨ AI draft applied. Review it in the Live Preview before publishing.");
+            requestAnimationFrame(() => {
+              livePreviewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+            });
           }}
         />
       )}
