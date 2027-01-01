@@ -64,9 +64,10 @@ model User {
   assignedTasks     Task[]            @relation("AssignedTasks")
   authoredPosts     Post[]            @relation("AuthoredPosts")
   companyMembers    CompanyMember[]
-  sessions          Session[]
-  socialAccounts    SocialAccount[]
-  oauthCredentials  OAuthCredential[]
+  sessions            Session[]
+  socialAccounts      SocialAccount[]
+  oauthCredentials    OAuthCredential[]
+  passwordResetTokens PasswordResetToken[]
 }
 
 // =============================
@@ -88,8 +89,9 @@ model Company {
   tasks          Task[]
   media          Media[]
   members        CompanyMember[]
-  credentials    OAuthCredential[]
-  settings       WorkspaceSetting?
+  credentials         OAuthCredential[]
+  settings            WorkspaceSetting?
+  CompanyGoogleDrive  CompanyGoogleDrive?
 }
 
 // =============================
@@ -310,4 +312,38 @@ model Session {
 
   @@index([userId])
   @@index([token])
+}
+
+// =============================
+// PASSWORD RESET TOKEN (AUTH)
+// =============================
+
+model PasswordResetToken {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  tokenHash String    @unique
+  codeHash  String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model CompanyGoogleDrive {
+  id             Int       @id @default(autoincrement())
+  companyId      Int       @unique
+  googleEmail    String
+  googleName     String?
+  folderId       String?
+  accessToken    String
+  refreshToken   String?
+  tokenExpiresAt DateTime?
+  connected      Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime
+  Company        Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
 }

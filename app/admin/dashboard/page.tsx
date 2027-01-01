@@ -1129,9 +1129,17 @@ export default function AdminDashboardPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-300">
-                  Current Password
-                </label>
+                <div className="mb-1 flex items-center justify-between">
+                  <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
+                    Current Password
+                  </label>
+                  <Link
+                    href="/forgot-password"
+                    className="text-[11px] font-semibold text-green-700 hover:underline dark:text-green-400"
+                  >
+                    Forgot password? Reset via email
+                  </Link>
+                </div>
                 <input
                   type="password"
                   required

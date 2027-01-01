@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSessionFromRequest } from "@/lib/auth";
 
 // Routes that do NOT require authentication
-const PUBLIC_PATHS = ["/login", "/signup"];
+const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/reset-password"];
+const AUTH_REDIRECT_PATHS = ["/login", "/signup"];
 
 // Routes that require ADMIN role
 const ADMIN_ONLY_PATHS = ["/admin", "/settings", "/team"];
@@ -39,7 +40,7 @@ export async function middleware(req: NextRequest) {
   const roleHome = session.role === "ADMIN" ? "/admin/dashboard" : "/user/dashboard";
 
   // ── Already logged in → redirect away from /login and /signup ─────────────
-  if (PUBLIC_PATHS.some((p) => pathname.startsWith(p))) {
+  if (AUTH_REDIRECT_PATHS.some((p) => pathname.startsWith(p))) {
     const dashUrl = req.nextUrl.clone();
     dashUrl.pathname = roleHome;
     return NextResponse.redirect(dashUrl);
