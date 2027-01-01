@@ -46,6 +46,10 @@ export default function CreatePostForm() {
   const livePreviewRef = useRef<HTMLElement>(null);
   const [aiGenerated, setAiGenerated] = useState(false);
   const [aiSource, setAiSource] = useState("");
+  const [aiDraft, setAiDraft] = useState<{
+    caption: string;
+    hashtags: string;
+  } | null>(null);
 
   const handleQuickGenerate = async () => {
     try {
@@ -72,6 +76,10 @@ export default function CreatePostForm() {
         }
         setAiGenerated(true);
         setAiSource(data.source || "AI");
+        setAiDraft({
+          caption: data.caption,
+          hashtags: data.hashtags,
+        });
         setPublishMode("draft");
         setMessage("✨ AI draft generated. Review it in the Live Preview, then choose Publish, Schedule, or Save Draft.");
         requestAnimationFrame(() => {
@@ -217,6 +225,7 @@ export default function CreatePostForm() {
       [platform]: value,
     }));
     setAiGenerated(false);
+    setAiDraft(null);
 
   }
 
@@ -529,6 +538,45 @@ export default function CreatePostForm() {
             </div>
           </section>
 
+          {aiDraft && (
+            <section className="rounded-xl border border-purple-200 bg-purple-50/40 p-5 dark:border-purple-900/60 dark:bg-purple-950/20">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <div>
+                  <h2 className="flex items-center gap-2 font-semibold text-purple-900 dark:text-purple-200">
+                    <Sparkles size={17} />
+                    Gemini Generated Draft
+                  </h2>
+                  <p className="mt-1 text-xs text-purple-700/80 dark:text-purple-300/80">
+                    This is the exact AI-generated content, ready for review before posting.
+                  </p>
+                </div>
+                <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-purple-700 shadow-sm dark:bg-gray-900 dark:text-purple-300">
+                  {aiSource}
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                <div className="rounded-xl border border-purple-100 bg-white p-4 dark:border-purple-900/50 dark:bg-gray-900">
+                  <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-purple-700 dark:text-purple-300">
+                    Caption
+                  </p>
+                  <p className="whitespace-pre-wrap text-sm leading-6 text-gray-900 dark:text-gray-100">
+                    {aiDraft.caption}
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-purple-100 bg-white p-3 dark:border-purple-900/50 dark:bg-gray-900">
+                  <p className="mb-1 text-[11px] font-bold uppercase tracking-wide text-green-700 dark:text-green-400">
+                    Hashtags
+                  </p>
+                  <p className="whitespace-pre-wrap text-sm text-green-700 dark:text-green-400">
+                    {aiDraft.hashtags}
+                  </p>
+                </div>
+              </div>
+            </section>
+          )}
+
           {/* Company Selection */}
 
           <section className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
@@ -690,6 +738,7 @@ export default function CreatePostForm() {
               onChange={(e) => {
                 setCaption(e.target.value);
                 setAiGenerated(false);
+                setAiDraft(null);
               }}
               placeholder="Write something interesting about your company or product..."
               rows={7}
@@ -723,6 +772,7 @@ export default function CreatePostForm() {
                 onChange={(e) => {
                   setHashtags(e.target.value);
                   setAiGenerated(false);
+                  setAiDraft(null);
                 }}
                 placeholder="#Marketing #Business"
                 className="w-full rounded-lg border border-gray-200 bg-white p-3 text-sm text-gray-900 outline-none focus:ring-2 focus:ring-green-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
@@ -1358,7 +1408,11 @@ export default function CreatePostForm() {
               setCustomCaptions(data.customCaptions as any);
             }
             setAiGenerated(true);
-            setAiSource("AI");
+            setAiSource("Gemini");
+            setAiDraft({
+              caption: data.caption,
+              hashtags: data.hashtags,
+            });
             setPublishMode("draft");
             setMessage("✨ AI draft applied. Review it in the Live Preview before publishing.");
             requestAnimationFrame(() => {
