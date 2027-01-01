@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { createSessionCookie } from "@/lib/auth";
 import { isValidEmailAddress } from "@/lib/email-validation";
+import { ensurePersonalWorkspace } from "@/lib/workspace";
 
 export async function POST(req: NextRequest) {
   try {
@@ -48,6 +49,8 @@ export async function POST(req: NextRequest) {
         role: "USER",
       },
     });
+
+    await ensurePersonalWorkspace(user.id, user.name, user.email);
 
     // ── Set session cookie ────────────────────────────────────────────────────
     const cookie = await createSessionCookie({

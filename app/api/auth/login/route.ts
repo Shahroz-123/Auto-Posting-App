@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { createSessionCookie } from "@/lib/auth";
+import { ensurePersonalWorkspace } from "@/lib/workspace";
 
 export async function POST(req: NextRequest) {
   try {
@@ -26,6 +27,10 @@ export async function POST(req: NextRequest) {
     const valid = await bcrypt.compare(password, user.passwordHash);
     if (!valid) {
       return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
+    }
+
+    if (user.role === "USER") {
+      await ensurePersonalWorkspace(user.id, user.name, user.email);
     }
 
     // ── Set session cookie ────────────────────────────────────────────────────

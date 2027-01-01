@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { ensurePersonalWorkspace } from "@/lib/workspace";
 
 export async function GET() {
   try {
@@ -8,6 +9,8 @@ export async function GET() {
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    await ensurePersonalWorkspace(session.userId, session.name, session.email);
 
     // Fetch companies where this user is a member
     const memberships = await prisma.companyMember.findMany({

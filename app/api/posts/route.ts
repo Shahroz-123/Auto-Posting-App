@@ -59,6 +59,20 @@ export async function POST(req: Request) {
       );
     }
 
+    if (session.role !== "ADMIN") {
+      const membership = await prisma.companyMember.findUnique({
+        where: {
+          userId_companyId: {
+            userId: session.userId,
+            companyId: Number(companyId),
+          },
+        },
+      });
+      if (!membership) {
+        return NextResponse.json({ error: "Forbidden: Workspace access denied." }, { status: 403 });
+      }
+    }
+
     const prismaPlatforms = (platforms || []).map((p: string) =>
       p.toUpperCase() as SocialPlatform
     );
@@ -122,6 +136,22 @@ export async function DELETE(req: Request) {
 
     if (!id) {
       return NextResponse.json({ error: "Post ID is required" }, { status: 400 });
+    }
+
+    const post = await prisma.post.findUnique({
+      where: { id: Number(id) },
+      select: { authorId: true, companyId: true },
+    });
+    if (!post) {
+      return NextResponse.json({ error: "Post not found." }, { status: 404 });
+    }
+    if (session.role !== "ADMIN") {
+      const membership = await prisma.companyMember.findUnique({
+        where: { userId_companyId: { userId: session.userId, companyId: post.companyId } },
+      });
+      if (!membership && post.authorId !== session.userId) {
+        return NextResponse.json({ error: "Forbidden: Workspace access denied." }, { status: 403 });
+      }
     }
 
     await prisma.post.delete({
