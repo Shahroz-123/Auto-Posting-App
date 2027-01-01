@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Eye, EyeOff, Mail, Lock, User, AlertCircle, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/components/AuthContext";
+import { isValidEmailAddress } from "@/lib/email-validation";
 
 type FieldError = {
   name?: string;
@@ -23,7 +24,7 @@ function validate(
   if (!name.trim()) errs.name = "Full name is required.";
   else if (name.trim().length < 2) errs.name = "Name must be at least 2 characters.";
   if (!email.trim()) errs.email = "Email is required.";
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errs.email = "Enter a valid email address.";
+  else if (!isValidEmailAddress(email)) errs.email = "Enter a valid email address.";
   if (!password) errs.password = "Password is required.";
   else if (password.length < 8) errs.password = "Password must be at least 8 characters.";
   else if (!/[A-Z]/.test(password)) errs.password = "Must contain at least one uppercase letter.";

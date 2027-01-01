@@ -69,6 +69,9 @@ export default function CreatePostForm() {
 
       if (res.ok) {
         const data = await res.json();
+        if (!data?.caption?.trim() || !data?.hashtags?.trim()) {
+          throw new Error("Gemini returned an incomplete draft.");
+        }
         setCaption(data.caption);
         setHashtags(data.hashtags);
         if (data.customCaptions) {
@@ -1365,8 +1368,12 @@ export default function CreatePostForm() {
             {message && (
 
               <div
-                role="status"
-                className="mt-4 rounded-lg bg-green-50 p-3 text-sm text-green-800 dark:bg-green-950/50 dark:text-green-300"
+                role={/generation|gemini|failed|error|incomplete|configured/i.test(message) ? "alert" : "status"}
+                className={`mt-4 rounded-lg p-3 text-sm ${
+                  /generation|gemini|failed|error|incomplete|configured/i.test(message)
+                    ? "bg-red-50 text-red-800 dark:bg-red-950/50 dark:text-red-300"
+                    : "bg-green-50 text-green-800 dark:bg-green-950/50 dark:text-green-300"
+                }`}
               >
                 {message}
               </div>
